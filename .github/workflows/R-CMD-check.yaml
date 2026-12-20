@@ -62,8 +62,10 @@ jobs:
 
       - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
 
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      # r-lib/actions#1130 provides prebuilt check tools on Intel macOS.
+      - uses: r-lib/actions/setup-r@c8f08bbf55ff133d4f0303f94278e553ff6a2986
         with:
+          install-macos-utils: true
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
