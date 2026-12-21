@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
 
       # r-lib/actions#1130 provides prebuilt check tools on Intel macOS.
       - uses: r-lib/actions/setup-r@c8f08bbf55ff133d4f0303f94278e553ff6a2986
@@ -95,7 +95,7 @@ jobs:
             stop("Expected architecture matching ", expected, "; got ", arch)
           }
 
-      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           extra-packages: any::rcmdcheck
           needs: check
@@ -109,7 +109,7 @@ jobs:
           R CMD build --no-build-vignettes --no-manual .
           Rscript tools/ci/check_minimal_dependencies.R RdistNN_*.tar.gz
 
-      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         env:
           MAKEFLAGS: -j2
         with:
