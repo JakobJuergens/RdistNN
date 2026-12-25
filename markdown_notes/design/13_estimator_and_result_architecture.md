@@ -248,7 +248,10 @@ is retained as zero SE/covariance. The shared computational Wald grammar
 reports collapsed bounds; nonzero means give infinite statistics and zero
 p-values, while zero-over-zero statistics and p-values are undefined. These
 outputs do not establish negligible bias or valid coverage. This is pointwise
-reporting and does not supply simultaneous bands.
+reporting. Experimental simultaneous bands over prespecified fitted targets are
+a separate result (`simultaneous_band()`), built from the same deletion rows
+under [design 20](20_simultaneous_inference.md); fitted `confint()` stays
+pointwise.
 
 Stored prediction selectors retain original data-frame column names, including
 repeated selectors and matrix-valued columns, separately from canonical matrix
@@ -286,7 +289,8 @@ explains why moment uncertainty does not suffice for coefficient inference.
 ## CATE and CLATE presentation
 
 Both methods use `plot_estimates()`, `plot()` and `ggplot2::autoplot()` with
-profile, forest and pointrange styles; `plot_weights()` with profile,
+profile, forest and pointrange styles, optionally around a precomputed
+simultaneous band ([design 20](20_simultaneous_inference.md)); `plot_weights()` with profile,
 cumulative and kernel views; and the common overlap, influence, tuning and
 dashboard calls. Weight panels require the documented retained `W`/`dx`
 extras. Optional ggplot2 and patchwork behavior follows the same policy.

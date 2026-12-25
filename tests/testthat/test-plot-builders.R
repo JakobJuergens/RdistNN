@@ -51,7 +51,7 @@ test_that("profile mode draws ribbon + line with the profile axis", {
   expect_match(p$labels$caption, "s = 12.*s/n =.*\\(manual\\)")
 })
 
-test_that("se = FALSE drops the band and says so; x_var overrides the axis", {
+test_that("se = FALSE drops the pointwise ribbon and says so; x_var overrides the axis", {
   skip_if_not_installed("ggplot2")
   fit <- .pb_np_profile_fit(se = FALSE)
   p <- plot_estimates(fit)

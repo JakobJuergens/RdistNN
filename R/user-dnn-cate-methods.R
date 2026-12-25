@@ -13,7 +13,8 @@
 #'   Fitted uncertainty and an active jackknife are required. Singular matrices
 #'   and exact zero covariance are retained. Joint covariance supplies the
 #'   arithmetic for prespecified contrasts; valid contrast inference requires
-#'   the corresponding joint assumptions and does not supply simultaneous bands.
+#'   the corresponding joint assumptions. The same deletion rows supply the
+#'   experimental [simultaneous_band()].
 #' @examples
 #' fit <- cate_dnn(X = matrix(1:7, ncol = 1),
 #'   X0 = matrix(c(2, 5), ncol = 1),
@@ -23,32 +24,8 @@
 #' @export
 vcov.rdistnn_cate_result <- function(object, ...) {
   .dnn_reuse_scope(object)
-  jackknife <- object$meta$jackknife
-  if (is.null(object$se) || is.null(jackknife) ||
-      !(jackknife %in% c("fast", "loo"))) {
-    .dnn_abort("extra_unavailable", "Covariance is not available. Refit with `se = TRUE` and an active jackknife.")
-  }
-  model <- .cate_validate_prediction_model(object$.model)
-  required <- if (identical(jackknife, "loo")) {
-    c("inference_distance", "inference_ctx")
-  } else {
-    c("distance", "ctx")
-  }
-  if (!all(required %in% names(model))) {
-    .dnn_abort("state_invalid", "This object lacks fitted geometry for covariance. Refit with the current cate_dnn().")
-  }
-  x0_mat <- .dnn_resolve_targets(model$x_mat, X0 = object$x0)
-  loo <- .dnn_jackknife_loo_array(
-    x_mat = model$x_mat, x0_mat = x0_mat, signal = model$psi,
-    distance = model[[required[[1L]]]], ctx = model[[required[[2L]]]],
-    method = model$method, k = model$k, s = model$s,
-    normalize = model$normalize, signal_arg = "pseudo_outcome",
-    jackknife = jackknife,
-    precomputed_ranks = if (identical(jackknife, "fast")) .dnn_retained_ranking(object)$ranks else NULL,
-    precomputed_groups = model$groups
-  )
-  n <- nrow(model$x_mat)
-  V <- .covariance_matrix(matrix(loo, nrow = n), (n - 1) / n)
+  loo <- .cate_covariance_deletions(object)
+  V <- .covariance_matrix(loo, (nrow(loo) - 1) / nrow(loo))
   dimnames(V) <- rep(list(names(stats::coef(object))), 2L)
   V
 }

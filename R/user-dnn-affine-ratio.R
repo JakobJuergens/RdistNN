@@ -62,8 +62,9 @@
 #' @return An rdistnn_affine_ratio_result with theta, se, m-by-2 components,
 #'   lists component_vcov, theta_vcov and theta_omega (NULL without covariance),
 #'   x0, neff, per-target status, row_ids, meta and retained frozen model state.
-#'   Optional deletions/pseudo_values have dimensions n-by-2-by-m. Covariance
-#'   matrices are marginal across targets, not cross-target covariances.
+#'   Optional deletions/pseudo_values have dimensions n-by-2-by-m. Stored
+#'   covariance matrices are marginal across targets; [vcov()] returns the
+#'   joint covariance across targets.
 #' @examples
 #' fit <- affine_ratio_dnn(
 #'   X = matrix(1:4, ncol = 1), x0 = 0,
@@ -207,8 +208,7 @@ affine_ratio_dnn <- function(
   loo <- NULL
   covariance <- list(se = NULL, component_vcov = NULL, theta_vcov = NULL, theta_omega = NULL)
   if (active) {
-    jk <- .dnn_loo_centered(signal, ranks, .rank_weight_table(rw, n - 1L),
-      tab_full = .rank_weight_table(rw, n), rw = if (jackknife == "fast") NULL else rw, groups = groups)
+    jk <- .affine_ratio_deletions(signal, ranks, rw, jackknife, groups)
     loo <- jk$loo
     covariance <- .affine_ratio_covariance(loo, components, theta, neff)
     status$covariance_status <- covariance$status
@@ -218,6 +218,24 @@ affine_ratio_dnn <- function(
   components[!is.finite(components)] <- NA_real_
   c(list(theta = as.numeric(theta)), covariance[c("se", "component_vcov", "theta_vcov", "theta_omega")],
     list(components = components, neff = neff, status = status, deletions = loo))
+}
+
+# Paired component deletions on the frozen fitted geometry. Covariance,
+# simultaneous rows and candidate views share this one deletion route.
+.affine_ratio_deletions <- function(signal, ranks, rw, jackknife, groups = NULL) {
+  n <- nrow(signal)
+  .dnn_loo_centered(signal, ranks, .rank_weight_table(rw, n - 1L),
+    tab_full = .rank_weight_table(rw, n), rw = if (jackknife == "fast") NULL else rw, groups = groups)
+}
+
+.affine_ratio_centered <- function(loo, j) {
+  sweep(loo[, , j], 2L, colMeans(loo[, , j]), "-")
+}
+
+# Frozen-score ratio rows. Divide each centered component before combining to
+# avoid denominator squaring; deleted ratios are never formed.
+.affine_ratio_score_rows <- function(centered, theta, denominator) {
+  theta * (centered[, 2L] / denominator) - centered[, 1L] / denominator
 }
 
 .affine_ratio_status <- function(components, theta, denominator, tol) {
@@ -252,7 +270,7 @@ affine_ratio_dnn <- function(
   for (j in seq_len(m)) {
     dimnames(paired[[j]]) <- list(colnames(components), colnames(components))
     theta_vcov[[j]] <- theta_omega[[j]] <- matrix(NA_real_, 1L, 1L, dimnames = list("theta", "theta"))
-    centered <- sweep(loo[, , j], 2L, colMeans(loo[, , j]), "-")
+    centered <- .affine_ratio_centered(loo, j)
     varying <- colSums(centered != 0) > 0
     if (any(!is.finite(paired[[j]])) || any(!is.finite(centered)) ||
       any(varying & diag(paired[[j]]) == 0)) {
@@ -261,9 +279,7 @@ affine_ratio_dnn <- function(
       next
     }
     if (!is.finite(theta[j])) next
-    # Divide each centered component before combining to avoid denominator squaring.
-    g <- theta[j] * (centered[, 2L] / components[j, 2L]) -
-      centered[, 1L] / components[j, 2L]
+    g <- .affine_ratio_score_rows(centered, theta[j], components[j, 2L])
     scale <- max(abs(g))
     if (!is.finite(scale)) {
       status[j] <- "numerical_failure"
@@ -286,6 +302,39 @@ affine_ratio_dnn <- function(
     se = se, component_vcov = paired, theta_vcov = theta_vcov,
     theta_omega = theta_omega, status = status
   )
+}
+
+# Rebuild frozen-score ratio rows for selected targets from retained state, on
+# the fitted deletion route and with the covariance's arithmetic. Rows of
+# targets without an available ratio variance stay missing.
+.affine_ratio_rows <- function(object, model, target) {
+  ranking <- .dnn_retained_ranking(object, target)
+  loo <- .affine_ratio_deletions(model$signal, ranking$ranks, .affine_rank_weight(model),
+    object$meta$jackknife, ranking$groups)$loo
+  rows <- matrix(NA_real_, nrow(model$signal), length(target))
+  for (column in seq_along(target)) {
+    j <- target[[column]]
+    if (!is.finite(object$se[[j]])) next
+    rows[, column] <- .affine_ratio_score_rows(.affine_ratio_centered(loo, column),
+      object$theta[[j]], object$components[j, 2L])
+  }
+  rows
+}
+
+# Paired ratios always freeze geometry, including under `jackknife = "loo"`.
+#' @exportS3Method .dnn_simultaneous_rows rdistnn_affine_ratio_result
+#' @noRd
+.dnn_simultaneous_rows.rdistnn_affine_ratio_result <- function(object, target, parm = NULL, ...) {
+  .simultaneous_scalar_parm(parm)
+  .simultaneous_require_uncertainty(!is.null(object$se))
+  model <- .affine_prediction_state(object)
+  status <- object$status[target, , drop = FALSE]
+  reason <- ifelse(status$ratio_status != "ok", "estimate_unavailable",
+    ifelse(status$covariance_status == "zero_score_variance", "zero_variance",
+      ifelse(status$wald_available, "ok", "covariance_unavailable")))
+  .simultaneous_rows(.affine_ratio_rows(object, model, target), target, "theta",
+    object$theta[target], object$se[target], reason, route = "frozen",
+    meta = .simultaneous_meta(object, target, "theta", object$neff))
 }
 
 # The status table owns availability; a notice must never filter its rows.

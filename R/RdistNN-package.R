@@ -52,6 +52,9 @@
 #' Local IV-GMM functionality is also experimental. These workflows are outside
 #' the supported workflow focus. The optional [ratio_confidence_set()] API
 #' remains experimental and provides separate set-valued moment inversion.
+#' Simultaneous bands over prespecified reporting targets from
+#' [simultaneous_band()] are experimental; they cover single-scale DNN
+#' regression, CATE, CLATE and paired-ratio fits.
 #' - Build custom generalized U-statistics with [new_score()],
 #'   [score_eval_batch()], and [score_diff_path()].
 #' - Estimate uncertainty with [jackknife_fast_rank()] and

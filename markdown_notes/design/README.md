@@ -45,6 +45,7 @@ implemented behavior.
 17. [CLATE and paired-ratio inference](17_clate_ratio_inference.md)
 18. [Geometry and covariance arithmetic](18_geometry_and_covariance_arithmetic.md)
 19. [Weighted accumulation](19_weighted_accumulation.md)
+20. [Simultaneous inference over reporting targets](20_simultaneous_inference.md) (layer 1 and plotting implemented; experimental)
 
 User-facing estimators accept the documented matrix/vector or data-frame
 interface and then compute with canonical numeric inputs. Shared generics and

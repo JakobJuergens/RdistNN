@@ -70,6 +70,29 @@ Small non-profile target sets render as a forest layout with labels built
 from the stored coordinates, and `style =`/`x_var =` override the
 automatic choices.
 
+### Simultaneous bands
+
+An experimental simultaneous band from `simultaneous_band()` covers a
+prespecified family of targets jointly. Pass it to the estimate panel to draw
+it around the pointwise intervals; plotting reuses the band and never draws
+new multipliers.
+
+```{r estimates-band}
+band <- simultaneous_band(fit, draws = 999, seed = 1)
+plot_estimates(fit, band = band)
+```
+
+The lighter outer ribbon is the simultaneous band and the darker inner ribbon
+the pointwise intervals at the same level. The caption reports the number of
+included targets and the critical value beside the pointwise one. Coverage is
+simultaneous at the evaluated targets only; the ribbon between targets is a
+visual guide, not a continuum band. Forest and pointrange styles draw thin
+simultaneous intervals around thicker pointwise ones, and
+`shade_significant = TRUE` marks targets where the band excludes zero. The
+band must come from the plotted fit or candidate view, so a band cannot be
+combined with `candidates =` comparisons. `plot_data_estimates(fit, band = band)`
+returns the same bounds as `sim_lower` and `sim_upper` columns.
+
 ## Weight geometry
 
 The weight panels show what the estimator averaged over. The effective

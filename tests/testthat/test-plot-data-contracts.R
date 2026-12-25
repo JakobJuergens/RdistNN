@@ -53,6 +53,80 @@ test_that("estimates frame reproduces stored components exactly", {
   })
 })
 
+test_that("simultaneous band columns join the estimates frame by coordinate", {
+  fit <- .pdc_np_fit(X0 = cbind(seq(-1, 1, length.out = 5L), 0))
+  base <- plot_data_estimates(fit)
+  band <- simultaneous_band(fit, draws = 199L, seed = 1L)
+  df <- plot_data_estimates(fit, band = band)
+  expect_identical(as.list(df)[names(base)], as.list(base)[names(base)])
+  expect_identical(attr(df, "x0_names"), attr(base, "x0_names"))
+  expect_identical(df$sim_lower, band$table$conf.low)
+  expect_identical(df$sim_upper, band$table$conf.high)
+  expect_identical(df$sim_reason, band$table$reason)
+  sim <- attr(df, "simultaneous")
+  expect_identical(sim$critical_value, band$critical_value)
+  expect_identical(c(sim$included, sim$coordinates), c(5L, 5L))
+  expect_identical(sim$scope, "affine_reference")
+  expect_false(any(c("sim_lower", "sim_upper", "sim_reason") %in% names(base)))
+  expect_null(attr(base, "simultaneous"))
+
+  # A subset band adopts its own level and leaves other targets pointwise.
+  subset <- simultaneous_band(fit, target = c(4L, 2L), level = .9, draws = 199L, seed = 1L)
+  ds <- plot_data_estimates(fit, band = subset)
+  expect_identical(attr(ds, "level"), .9)
+  expect_identical(ds$sim_lower[c(4L, 2L)], subset$table$conf.low)
+  expect_true(all(is.na(ds[c(1L, 3L, 5L), c("sim_lower", "sim_upper", "sim_reason")])))
+  expect_identical(ds$ci_lower, plot_data_estimates(fit, level = .9)$ci_lower)
+  expect_identical(plot_data_estimates(fit, level = .9, band = subset), ds)
+  .expect_band_condition(plot_data_estimates(fit, level = .95, band = subset),
+    "argument_invalid", "level")
+})
+
+test_that("bands attach only to the fit and candidate that produced them", {
+  d <- .band_data()
+  fits <- .band_fits()
+  bands <- .with_localization_policy_warnings(
+    lapply(fits, simultaneous_band, draws = 99L, seed = 1L))
+  .with_localization_policy_warnings({
+    # The regression and CATE fits share one signal, so only the class differs.
+    expect_identical(unname(fits$np$mu), unname(fits$cate$tau))
+    expect_identical(fits$np$se, fits$cate$se)
+    .expect_band_condition(plot_data_estimates(fits$cate, band = bands$np), "argument_invalid", "band")
+    .expect_band_condition(plot_data_estimates(fits$np, band = bands$cate), "argument_invalid", "band")
+    shifted <- cate_dnn(X = d$X, X0 = d$X0, pseudo_outcome = d$y + 1, s = 3)
+    .expect_band_condition(plot_data_estimates(shifted, band = bands$cate), "argument_invalid", "band")
+    restored <- unserialize(serialize(fits$cate, NULL))
+    expect_identical(plot_data_estimates(restored, band = bands$cate)$sim_lower,
+      bands$cate$table$conf.low)
+    for (bad in list(list(), confint(bands$cate), unclass(bands$cate)[1:2])) {
+      .expect_band_condition(plot_data_estimates(fits$cate, band = bad), "argument_invalid", "band")
+    }
+    tuning <- new_tuning("band_frame_candidates", eval = function(...) list(s = 3L),
+      eval_grid = function(...) data.frame(s = c(2L, 3L)))
+    grid <- cate_dnn(X = d$X, X0 = d$X0, pseudo_outcome = d$y, tuning = tuning,
+      tuning_mode = "grid")
+    views <- lapply(1:2, function(i) candidate_fit(grid, i))
+    view_band <- simultaneous_band(views[[1L]], draws = 99L, seed = 1L)
+    expect_identical(plot_data_estimates(views[[1L]], band = view_band)$sim_upper,
+      view_band$table$conf.high)
+    .expect_band_condition(plot_data_estimates(views[[2L]], band = view_band), "argument_invalid", "band")
+    .expect_band_condition(plot_data_estimates(grid, band = view_band), "argument_invalid", "band")
+    error <- .expect_band_condition(plot_data_estimates(grid, candidates = "all", band = view_band),
+      "argument_invalid", "band")
+    expect_match(conditionMessage(error), "candidate_fit", fixed = TRUE)
+  })
+  p <- .make_plqr_data()
+  plqr <- .with_localization_policy_warnings(plqr_dnn(X = p$X, D = p$D, g = p$g, mD = p$mD,
+    Y = p$Y, theta_eval = p$theta_eval, tau = p$tau, X0 = p$X0, s = 8L))
+  error <- .expect_band_condition(plot_data_estimates(plqr, band = bands$cate), "argument_invalid", "band")
+  expect_match(conditionMessage(error), "PLQR", fixed = TRUE)
+  dgp <- sim_iv_data("dgp2_iv_homog_overid", n = 100L, kx = 2L, q = 2L, seed = 27L)
+  gmm <- gmm_dnn(data = dgp$data, x_cols = c("X1", "X2"), X0 = rbind(dgp$x0),
+    model = .test_dr_iv_model(dgp$q), k = 2L, s = 9L)
+  error <- .expect_band_condition(plot_data_estimates(gmm, band = bands$cate), "argument_invalid", "band")
+  expect_match(conditionMessage(error), "GMM", fixed = TRUE)
+})
+
 test_that("weight frames reject malformed retained distances before indexing", {
   fit <- .pdc_np_fit(n = 20L, s = 3L, se = FALSE, return = c("W", "dx"))
   for (value in list(fit$dx[-1L, , drop = FALSE], rep(1, length(fit$dx)),

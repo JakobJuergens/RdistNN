@@ -91,8 +91,8 @@ diagnostic[, c("target_id", "denominator", "denominator_se",
 
 The numerator is the adjusted reduced form and the denominator is the
 adjusted first stage. Their paired covariance enters ratio uncertainty.
-`vcov(fit)` returns marginal ratio covariance matrices, one per profile;
-it does not supply cross-profile covariance. These are estimator-scale
+`vcov(fit)` returns the joint ratio covariance across profiles; its diagonal
+equals the marginal `theta_vcov` entries. These are estimator-scale
 variances and must not be divided by effective sample size again.
 
 An exactly zero first stage leaves the ratio undefined; finite negative

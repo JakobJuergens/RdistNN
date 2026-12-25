@@ -54,6 +54,72 @@
   out
 }
 
+# A band carries its own level; pointwise columns are drawn at the same level.
+# An omitted `level` adopts the band's level, as the band's confint() does.
+.plot_band_level <- function(level, band, adopt) {
+  if (is.null(band)) return(level)
+  if (!inherits(band, "rdistnn_simultaneous_band")) {
+    .abort_bad_arg("band", "must be NULL or a band from simultaneous_band()")
+  }
+  .simultaneous_check_band(band)
+  if (adopt) return(band$level)
+  level <- .validate_scalar_prob(level, "level")
+  if (!isTRUE(level == band$level)) {
+    .abort_bad_arg("level", "must equal the band's level; omit `level` or recompute the band",
+      expected = format(band$level), actual = format(level))
+  }
+  level
+}
+
+.plot_reject_band <- function(band, reason) {
+  if (!is.null(band)) .abort_bad_arg("band", reason)
+  invisible(NULL)
+}
+
+.plot_reject_band_candidates <- function(band) {
+  .plot_reject_band(band, paste0("cannot be combined with candidate comparisons; ",
+    "plot candidate_fit(object, id) with a band computed from that view"))
+}
+
+# Bands attach only to the fitted computation that produced them: the same
+# class and controls, and identical estimates and standard errors at the
+# band's coordinates. A band may cover a subset of the plotted targets.
+.plot_check_band <- function(band, object, frame) {
+  meta <- band$meta
+  fit <- object$meta
+  same <- identical(meta$class, class(object)[[1L]]) &&
+    all(vapply(c("n", "m", "method", "k", "s", "jackknife", "candidate_id"),
+      function(field) identical(meta[[field]], fit[[field]]), logical(1L)))
+  if (same) {
+    index <- match(paste(band$table$target_id, band$table$coef),
+      paste(frame$target_id, frame$coef))
+    same <- !anyNA(index) &&
+      identical(band$table$estimate, frame$estimate[index]) &&
+      identical(band$table$std.error, frame$se[index])
+  }
+  if (!same) {
+    .abort_bad_arg("band", "was not computed from this fit; recompute it with simultaneous_band(object)")
+  }
+  invisible(NULL)
+}
+
+# Simultaneous bounds join the pointwise frame by coordinate. Coordinates
+# outside the band's family keep their pointwise columns with missing bounds.
+.plot_attach_band <- function(out, object, band) {
+  if (is.null(band)) return(out)
+  .plot_check_band(band, object, out)
+  table <- band$table
+  index <- match(paste(out$target_id, out$coef), paste(table$target_id, table$coef))
+  out$sim_lower <- table$conf.low[index]
+  out$sim_upper <- table$conf.high[index]
+  out$sim_reason <- table$reason[index]
+  attr(out, "simultaneous") <- list(level = band$level,
+    critical_value = band$critical_value, pointwise = band$diagnostics$pointwise,
+    included = band$diagnostics$included, coordinates = band$diagnostics$coordinates,
+    scope = band$meta$scope)
+  out
+}
+
 # ── Estimates ─────────────────────────────────────────────────────────────────
 
 #' Extract a tidy estimates frame from a fitted RdistNN object
@@ -77,6 +143,10 @@
 #' @param level Confidence level for the normal bounds (default `0.95`).
 #' @param candidates For grid-aware methods, `"default"`, `"all"`, or a
 #'   character vector of stored candidate ids.
+#' @param band Optional `rdistnn_simultaneous_band` from [simultaneous_band()]
+#'   computed from `object`. It adds simultaneous bound columns. An omitted
+#'   `level` adopts the band's level. Candidate comparisons, PLQR and local
+#'   IV-GMM fits do not accept a band.
 #' @param ... Passed to methods; not used.
 #'
 #' @return A `data.frame` with columns `target_id` (integer, `1..m`),
@@ -88,6 +158,11 @@
 #'   in `se` and the bound columns. The confidence level is recorded in
 #'   `attr(., "level")`. Ratio fits also retain unavailable Wald bounds as
 #'   `NA` when the ratio is undefined or its score variance is zero.
+#'   With a `band`, the frame adds `sim_lower`, `sim_upper` and `sim_reason`;
+#'   targets outside the band's family have `NA` in all three, and excluded
+#'   targets keep their band `reason`. `attr(., "simultaneous")` records the
+#'   band's level, critical value, pointwise value, included and selected
+#'   coordinate counts and theory scope.
 #'
 #' @examples
 #' set.seed(1)
@@ -119,30 +194,36 @@ plot_data_estimates.default <- function(object, level = 0.95, ...) {
 
 #' @rdname plot_data_estimates
 #' @export
-plot_data_estimates.rdistnn_np_result <- function(object, level = 0.95, candidates = "default", ...) {
+plot_data_estimates.rdistnn_np_result <- function(object, level = 0.95, candidates = "default",
+                                                  band = NULL, ...) {
   .dnn_reuse_scope(object)
+  level <- .plot_band_level(level, band, missing(level))
   if (!.plot_candidates_is_default(candidates)) {
+    .plot_reject_band_candidates(band)
     return(.plot_candidate_estimates_frame(object, candidates, level, "plot_data_estimates")$data)
   }
   mu <- matrix(as.numeric(object$mu), nrow = 1L)
-  .plot_data_estimates_frame(
+  .plot_attach_band(.plot_data_estimates_frame(
     est = mu, se = object$se, x0 = object$x0,
     coef_names = "mu", level = level
-  )
+  ), object, band)
 }
 
 #' @rdname plot_data_estimates
 #' @export
-plot_data_estimates.rdistnn_cate_result <- function(object, level = 0.95, candidates = "default", ...) {
+plot_data_estimates.rdistnn_cate_result <- function(object, level = 0.95, candidates = "default",
+                                                    band = NULL, ...) {
   .dnn_reuse_scope(object)
+  level <- .plot_band_level(level, band, missing(level))
   if (!.plot_candidates_is_default(candidates)) {
+    .plot_reject_band_candidates(band)
     return(.plot_candidate_estimates_frame(object, candidates, level, "plot_data_estimates")$data)
   }
   tau <- matrix(as.numeric(object$tau), nrow = 1L)
-  .plot_data_estimates_frame(
+  .plot_attach_band(.plot_data_estimates_frame(
     est = tau, se = object$se, x0 = object$x0,
     coef_names = "tau", level = level
-  )
+  ), object, band)
 }
 
 #' @rdname plot_data_estimates
@@ -158,8 +239,10 @@ plot_data_estimates.rdistnn_cate_result <- function(object, level = 0.95, candid
 plot_data_estimates.rdistnn_plqr_result <- function(object, level = 0.95,
                                             quantity = c("moment", "theta"),
                                             candidates = "default",
+                                            band = NULL,
                                             ...) {
   .dnn_reuse_scope(object)
+  .plot_reject_band(band, "is not available for PLQR fits; simultaneous bands are not yet supported for them")
   quantity <- .dnn_match_arg(quantity)
   if (!.plot_candidates_is_default(candidates)) {
     return(.plot_candidate_estimates_frame(object, candidates, level,
@@ -189,8 +272,9 @@ plot_data_estimates.rdistnn_plqr_result <- function(object, level = 0.95,
 
 #' @rdname plot_data_estimates
 #' @export
-plot_data_estimates.rdistnn_gmm_result <- function(object, level = 0.95, ...) {
+plot_data_estimates.rdistnn_gmm_result <- function(object, level = 0.95, band = NULL, ...) {
   .dnn_reuse_scope(object)
+  .plot_reject_band(band, "is not available for local IV-GMM fits, whose covariance has no deletion rows")
   est <- as.matrix(object$theta)
   coef_names <- object$meta$coef_names
   if (is.null(coef_names)) coef_names <- rownames(est)

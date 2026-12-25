@@ -30,7 +30,7 @@ jobs:
         with:
           packages: |
             any::yaml
-            roxygen2@8.0.0
+            roxygen2@8.1.1
             any::Rcpp
             any::digest
             any::jsonlite

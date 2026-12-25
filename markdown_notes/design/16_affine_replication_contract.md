@@ -21,9 +21,10 @@ profiles with the frozen seed schedule and measured Linux process receipts;
 and fit/diagnose/export the raw-dollar SIPP application with literal full-fit,
 OOB and five-fold prediction mechanisms plus the eight-order sensitivity grid.
 Fresh runs record the actual executable and require explicit review before
-manuscript promotion. Saved historical transformed SIPP estimates remain only
+manuscript promotion. Saved transformed SIPP estimates remain only
 because the current supplement reports that distinct target; their deprecated
-fit launchers are not bundled. Superseded CATE and IV study scripts are removed.
+fit launchers are not bundled. The December 25, 2026 packet recomputes them
+from the July signals with averaged distance ties. Superseded CATE and IV study scripts are removed.
 
 Refresh with `tools/replication/sync_affine.py` after an accepted paper evidence
 update. It checks the frozen source and original configuration hashes before
@@ -101,8 +102,10 @@ The synchronizer selects the active SIPP packet from the parent of
 `application.run_receipt` in committed paper status. Before replacing source or
 configurations, it checks every receipt-bound dependency (including PDFs),
 nested dependencies, run/fingerprint/policy consistency and committed input
-bytes. Packet and nested-fit run IDs have distinct meanings. Simulation roots
-and the historical transformed-outcome inputs remain included. A missing or
+bytes. Packet and nested-fit run IDs have distinct meanings. The transformed
+packet is fixed by `ASINH_PACKET` in the synchronizer and must pass its own receipt,
+tie-policy, sample and order checks. Simulation roots and the historical
+SIPP inputs remain included. A missing or
 inconsistent active dependency leaves the existing bundle intact. The
 synchronizer needs only the four accepted configuration files, not a simulation
 run cache; byte-for-byte copies verified against the accepted proposal can

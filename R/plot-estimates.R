@@ -6,15 +6,27 @@
 #'
 #' The estimate panel of the plotting layer: point estimates with normal
 #' confidence bounds from the stored estimator-specific standard errors, drawn as a
-#' profile band when the targets vary along a single stored coordinate, as
+#' pointwise ribbon when the targets vary along a single stored coordinate, as
 #' a forest layout for small non-profile target sets, and as pointranges
 #' otherwise. `autoplot()` and `plot()` on `rdistnn_np_result`, `rdistnn_cate_result` and `rdistnn_affine_ratio_result`
-#' objects delegate here.
+#' objects delegate here, as does the estimates panel of [plot_dashboard()].
 #'
 #' Every panel carries an honesty caption with the median effective sample
 #' size across targets (when weight diagnostics are available) and the
 #' kernel order `s` with its provenance (`paper_default` or `manual`).
 #' CATE and CLATE panels draw a dashed zero reference line.
+#'
+#' @section Simultaneous bands:
+#' A precomputed `band` from the experimental [simultaneous_band()] adds a
+#' simultaneous layer around the pointwise intervals: a lighter outer ribbon
+#' in profile panels, and thin outer segments around thicker pointwise
+#' segments in forest and pointrange panels. Plotting never draws
+#' multipliers. The band must come from the plotted fit (or candidate view);
+#' it may cover a subset of targets, and the remaining targets keep their
+#' pointwise intervals. The caption states the level, the number of included
+#' targets, the critical value beside the pointwise value and any excluded
+#' targets. Lines joining profile targets do not form a continuum band:
+#' coverage is simultaneous at the evaluated targets only.
 #'
 #' @section Experimental methods:
 #' Methods for `rdistnn_plqr_result` objects are experimental, as is all PLQR
@@ -22,9 +34,11 @@
 #'
 #' @param object A fitted result object accepted by
 #'   [plot_data_estimates()].
-#' @param level Confidence level for the bounds (default `0.95`).
+#' @param level Confidence level for the bounds (default `0.95`). With a
+#'   `band`, an omitted `level` adopts the band's level; a supplied level
+#'   must equal it.
 #' @param style One of `"auto"`, `"profile"`, `"pointrange"`, or
-#'   `"forest"`. `"auto"` picks a profile band when a profile axis exists
+#'   `"forest"`. `"auto"` picks a profile ribbon when a profile axis exists
 #'   and there are at least four targets, a forest layout for `2..12`
 #'   non-profile targets, and pointranges otherwise.
 #' @param x_var Optional profile-axis override: a stored coordinate name
@@ -32,11 +46,14 @@
 #'   column name, or a coordinate index.
 #' @param shade_significant Logical (default `FALSE`); for profile-style
 #'   CATE/CLATE panels, add a rug along the axis where the confidence interval
-#'   excludes zero. Intervals are marked, never point estimates.
+#'   excludes zero. Intervals are marked, never point estimates. With a
+#'   `band`, the rug marks targets where the simultaneous band excludes zero.
 #' @param candidates Candidate rows to compare for grid fits. The default
 #'   `"default"` preserves the scalar-fit display. Use `"all"` or a
 #'   character vector of candidate ids to compare stored grid candidates
-#'   without refitting.
+#'   without refitting. Candidate comparisons do not accept a `band`.
+#' @param band Optional `rdistnn_simultaneous_band` from
+#'   [simultaneous_band()] computed from `object`; see Simultaneous bands.
 #' @param ... Passed to methods (for `autoplot()`/`plot()`) or ignored.
 #'
 #' @return A ggplot object.
@@ -51,6 +68,7 @@
 #'   X0 <- cbind(seq(-1, 1, length.out = 6), 0)
 #'   fit <- np_dnn(X = x_mat, X0 = X0, Y = y_vec, k = 1L, s = 12L)
 #'   plot_estimates(fit)
+#'   plot_estimates(fit, band = simultaneous_band(fit, draws = 999, seed = 1))
 #' }
 #' @export
 plot_estimates <- function(object, level = 0.95,
@@ -58,12 +76,15 @@ plot_estimates <- function(object, level = 0.95,
                            x_var = NULL,
                            shade_significant = FALSE,
                            candidates = "default",
+                           band = NULL,
                            ...) {
   .dnn_reuse_scope(object)
   .plot_require_ggplot2("plot_estimates")
   style <- .dnn_match_arg(style)
   shade_significant <- .validate_scalar_logical(shade_significant, "shade_significant")
+  level <- .plot_band_level(level, band, missing(level))
   if (!.plot_candidates_is_default(candidates)) {
+    .plot_reject_band_candidates(band)
     return(.plot_estimates_candidates(
       object = object,
       level = level,
@@ -75,7 +96,7 @@ plot_estimates <- function(object, level = 0.95,
     ))
   }
 
-  df <- plot_data_estimates(object, level = level, ...)
+  df <- plot_data_estimates(object, level = level, band = band, ...)
   m <- length(unique(df$target_id))
   n_coef <- length(unique(df$coef))
   axis <- .plot_profile_axis(df, x_var = x_var)
@@ -89,9 +110,12 @@ plot_estimates <- function(object, level = 0.95,
   }
 
   has_se <- !all(is.na(df$se))
+  # A supplied band adds an outer simultaneous layer; pointwise intervals stay.
+  has_band <- !is.null(band)
+  has_sim <- has_band && any(is.finite(df$sim_lower) & is.finite(df$sim_upper))
+  bounds <- if (has_band) c("sim_lower", "sim_upper") else c("ci_lower", "ci_upper")
   captions <- .plot_estimate_availability_caption(object, df)
-  honesty <- .plot_honesty_caption(object)
-  if (nzchar(honesty)) captions <- c(captions, honesty)
+  if (has_band) captions <- c(captions, .plot_band_caption(df, mode))
 
   # Zero reference lines are mandatory where zero is meaningful (plan
   # 3.0): treatment effects and PLQR moment coordinates. Supplied-theta
@@ -113,13 +137,17 @@ plot_estimates <- function(object, level = 0.95,
     if (zero_line) {
       p <- p + ggplot2::geom_vline(xintercept = 0, linetype = "dashed")
     }
-    if (has_se) {
+    if (has_sim) {
       p <- p + ggplot2::geom_segment(
-        data = .plot_finite_intervals(df),
-        ggplot2::aes(x = .data$ci_lower, xend = .data$ci_upper,
+        data = .plot_finite_intervals(df, "sim_lower", "sim_upper"),
+        ggplot2::aes(x = .data$sim_lower, xend = .data$sim_upper,
           yend = .data$target_label),
         colour = .plot_col_single, na.rm = TRUE
       )
+    }
+    if (has_se) {
+      p <- p + .plot_pointwise_segment(ggplot2::aes(x = .data$ci_lower, xend = .data$ci_upper,
+        yend = .data$target_label), .plot_finite_intervals(df), has_band)
     }
     p <- p + ggplot2::geom_point(colour = .plot_col_single, na.rm = TRUE)
     p <- p + ggplot2::labs(x = "Estimate", y = NULL)
@@ -130,6 +158,14 @@ plot_estimates <- function(object, level = 0.95,
       p <- p + ggplot2::geom_hline(yintercept = 0, linetype = "dashed")
     }
     if (mode == "profile") {
+      if (has_sim) {
+        p <- p + ggplot2::geom_ribbon(
+          data = .plot_interval_runs(df, xcol, "sim_lower", "sim_upper"),
+          ggplot2::aes(ymin = .data$sim_lower, ymax = .data$sim_upper,
+            group = .data$interval_group),
+          alpha = 0.12, fill = .plot_col_single, na.rm = TRUE
+        )
+      }
       if (has_se) {
         p <- p + ggplot2::geom_ribbon(
           data = .plot_interval_runs(df, xcol),
@@ -141,9 +177,12 @@ plot_estimates <- function(object, level = 0.95,
       p <- p + ggplot2::geom_line(colour = .plot_col_single, na.rm = TRUE) +
         ggplot2::geom_point(colour = .plot_col_single, na.rm = TRUE)
       if (isTRUE(shade_significant) && has_se) {
-        sig <- df[!is.na(df$ci_lower) &
-                    sign(df$ci_lower) == sign(df$ci_upper) &
-                    df$ci_lower != 0, , drop = FALSE]
+        lower <- df[[bounds[[1L]]]]
+        upper <- df[[bounds[[2L]]]]
+        sig <- df[!is.na(lower) & sign(lower) == sign(upper) & lower != 0, , drop = FALSE]
+        if (nrow(sig) > 0L && has_band) {
+          captions <- c(captions, "rug: targets where the simultaneous band excludes zero")
+        }
         if (nrow(sig) > 0L) {
           p <- p + ggplot2::geom_rug(
             data = sig, sides = "b", colour = .plot_col_single,
@@ -152,13 +191,17 @@ plot_estimates <- function(object, level = 0.95,
         }
       }
     } else {
-      if (has_se) {
+      if (has_sim) {
         p <- p + ggplot2::geom_segment(
-          data = .plot_finite_intervals(df),
-          ggplot2::aes(y = .data$ci_lower, yend = .data$ci_upper,
+          data = .plot_finite_intervals(df, "sim_lower", "sim_upper"),
+          ggplot2::aes(y = .data$sim_lower, yend = .data$sim_upper,
             xend = .data[[xcol]]),
           colour = .plot_col_single, na.rm = TRUE
         )
+      }
+      if (has_se) {
+        p <- p + .plot_pointwise_segment(ggplot2::aes(y = .data$ci_lower, yend = .data$ci_upper,
+          xend = .data[[xcol]]), .plot_finite_intervals(df), has_band)
       }
       p <- p + ggplot2::geom_point(colour = .plot_col_single, na.rm = TRUE)
     }
@@ -168,28 +211,57 @@ plot_estimates <- function(object, level = 0.95,
   if (n_coef > 1L) {
     p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$coef), scales = "free_y")
   }
+  honesty <- .plot_honesty_caption(object)
+  if (nzchar(honesty)) captions <- c(captions, honesty)
   if (length(captions) > 0L) {
     p <- p + ggplot2::labs(caption = paste(captions, collapse = "\n"))
   }
   p + .rdistnn_theme()
 }
 
-.plot_finite_intervals <- function(df) {
-  df[is.finite(df$estimate) & is.finite(df$ci_lower) & is.finite(df$ci_upper), , drop = FALSE]
+# Pointwise intervals thicken only inside a surrounding simultaneous interval,
+# so panels without a band keep their ordinary segment layer.
+.plot_pointwise_segment <- function(mapping, data, has_band) {
+  args <- list(mapping = mapping, data = data, colour = .plot_col_single, na.rm = TRUE)
+  if (has_band) args$linewidth <- 1.2
+  do.call(ggplot2::geom_segment, args)
+}
+
+.plot_finite_intervals <- function(df, lower = "ci_lower", upper = "ci_upper") {
+  df[is.finite(df$estimate) & is.finite(df[[lower]]) & is.finite(df[[upper]]), , drop = FALSE]
+}
+
+# Captions identify each drawn interval and the scope of a simultaneous claim:
+# the level, included targets, critical value and exclusions. Profile lines
+# join targets, so their captions also deny a band between targets.
+.plot_band_caption <- function(df, mode) {
+  sim <- attr(df, "simultaneous")
+  if (!is.finite(sim$critical_value)) {
+    return("simultaneous band unavailable: no selected target is included; see band$table$reason")
+  }
+  number <- function(value) format(signif(value, 3L), trim = TRUE)
+  shapes <- if (mode == "profile") c("outer band", "inner band") else c("thin intervals", "thick intervals")
+  excluded <- sim$coordinates - sim$included
+  c(sprintf("%s: %s%% simultaneous over %d of %d targets (critical value %s; pointwise %s); %s: pointwise",
+      shapes[[1L]], number(100 * sim$level), sim$included, length(unique(df$target_id)),
+      number(sim$critical_value), number(sim$pointwise), shapes[[2L]]),
+    if (excluded > 0L) sprintf("%d selected target(s) excluded from the simultaneous band; see band$table$reason",
+      excluded),
+    if (mode == "profile") "simultaneous at the evaluated targets only, not between them")
 }
 
 # Split ribbon groups at unavailable intervals before removing their rows.
-.plot_interval_runs <- function(df, xcol) {
+.plot_interval_runs <- function(df, xcol, lower = "ci_lower", upper = "ci_upper") {
   candidate <- if ("candidate_id" %in% names(df)) df$candidate_id else rep("fit", nrow(df))
   groups <- split(seq_len(nrow(df)), interaction(candidate, df$coef, drop = TRUE))
   df$interval_group <- rep(NA_character_, nrow(df))
   for (g in seq_along(groups)) {
     ids <- groups[[g]]
     ids <- ids[order(df[[xcol]][ids], df$target_id[ids])]
-    available <- is.finite(df$estimate[ids]) & is.finite(df$ci_lower[ids]) & is.finite(df$ci_upper[ids])
+    available <- is.finite(df$estimate[ids]) & is.finite(df[[lower]][ids]) & is.finite(df[[upper]][ids])
     df$interval_group[ids] <- paste(g, cumsum(!available), sep = ":")
   }
-  .plot_finite_intervals(df)
+  .plot_finite_intervals(df, lower, upper)
 }
 
 .plot_estimates_candidates <- function(object, level, style, x_var,

@@ -21,7 +21,8 @@ plot_dashboard(object, ...)
 \arguments{
 \item{object}{A fitted result object (\code{rdistnn_cate_result}, \code{rdistnn_clate_result} or \code{rdistnn_np_result}).}
 
-\item{...}{Passed on to \code{\link[=plot_estimates]{plot_estimates()}} for the estimates panel.}
+\item{...}{Passed on to \code{\link[=plot_estimates]{plot_estimates()}} for the estimates panel,
+including a simultaneous \code{band}.}
 }
 \value{
 A patchwork object (or a named list of ggplots when patchwork

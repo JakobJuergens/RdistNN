@@ -2,14 +2,15 @@ test_that("ratio coefficient covariance and intervals have stable target semanti
   f <- .ratio_fixture()
   expect_identical(names(coef(f)), "target_1")
   expect_equal(unname(coef(f)), 4)
-  expect_equal(vcov(f), f$theta_vcov[[1L]])
+  expect_equal(unname(vcov(f)), unname(f$theta_vcov[[1L]]))
+  expect_identical(dimnames(vcov(f)), list("target_1", "target_1"))
   ci <- confint(f)
   expect_identical(dim(ci), c(1L, 2L))
   expect_identical(colnames(ci), c("conf.low", "conf.high"))
   expect_equal(as.numeric(ci), 4 + c(-1, 1) * stats::qnorm(.975) * sqrt(34))
   batch <- .ratio_fixture(X0 = matrix(c(0, 5), ncol = 1L), x0 = NULL)
-  expect_length(vcov(batch), 2L)
-  expect_equal(vcov(batch, target = 2L), batch$theta_vcov[[2L]])
+  expect_identical(dim(vcov(batch)), c(2L, 2L))
+  expect_equal(unname(vcov(batch, target = 2L)), unname(batch$theta_vcov[[2L]]))
   expect_equal(confint(batch, parm = 2L), confint(batch)[2L, , drop = FALSE])
   expect_error(vcov(batch, target = 3L), "target")
   expect_error(confint(batch, parm = 0L), "parm")
@@ -18,6 +19,33 @@ test_that("ratio coefficient covariance and intervals have stable target semanti
     expect_error(summary(f, level = level), "level")
     expect_error(predict(f, x0 = 0, level = level), "level")
   }
+})
+
+test_that("ratio vcov returns the joint frozen-score covariance across targets", {
+  d <- .band_data()
+  reference <- .band_reference_rows(d$X, d$X0, d$y, 3L, denominator = d$d)
+  .with_localization_policy_warnings({
+    for (jackknife in c("fast", "loo")) {
+      fit <- affine_ratio_dnn(X = d$X, X0 = d$X0, numerator = d$y, denominator = d$d,
+        s = 3L, jackknife = jackknife)
+      V <- vcov(fit)
+      expect_equal(unname(V), 7 / 8 * crossprod(reference), tolerance = 1e-12)
+      expect_identical(dimnames(V), rep(list(paste0("target_", 1:3)), 2L))
+      expect_identical(unname(diag(V)), vapply(fit$theta_vcov, function(v) v[1L, 1L], numeric(1L)))
+      expect_gt(abs(V[1L, 3L]), 1e-4)
+      expect_identical(vcov(fit, target = c(3L, 1L)), V[c(3L, 1L), c(3L, 1L)])
+      expect_identical(vcov(unserialize(serialize(fit, NULL))), V)
+    }
+  })
+  .with_distance_tie_warning(expect_warning(partial <- .ratio_fixture(
+    X0 = matrix(c(0, 3, 5), ncol = 1L), x0 = NULL, denominator = c(0, 0, -1, 2), s = 3L),
+    class = "rdistnn_partial_result_warning"))
+  V <- .with_distance_tie_warning(vcov(partial))
+  expect_true(all(is.na(V[1L, ])) && all(is.na(V[, 1L])))
+  expect_equal(diag(V)[-1L], partial$se[-1L]^2, ignore_attr = TRUE)
+  expect_warning(degenerate <- .ratio_fixture(numerator = 4 * c(1, -1, 2, 1)),
+    class = "rdistnn_partial_result_warning")
+  expect_identical(unname(vcov(degenerate)), matrix(0, 1L, 1L))
 })
 
 test_that("confidence quantiles remain finite at the largest representable level below one", {

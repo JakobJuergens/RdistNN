@@ -196,8 +196,11 @@ predictions; theoretical one-/two-deleted nuisance fits are proof devices.
 At a valid fixed target the limit variance is
 `Var(theta * phi_d - phi_y | X=x) / Delta_D(x)^2`. General-k/asymptotic
 computational support does not extend an exact-k=1 theorem. Automatic nuisance
-fitting, adaptive selection, simultaneous bands, multiple instruments and
-weak-IV-uniform inference require separate justification.
+fitting, adaptive selection, multiple instruments and weak-IV-uniform inference
+require separate justification. `vcov()` returns the joint frozen-score
+covariance across targets, and experimental simultaneous bands reuse its rows
+under [design 20](20_simultaneous_inference.md); they assume a positive local
+first stage at every included target and are not weak-IV-uniform.
 
 ## Independent numerical references
 

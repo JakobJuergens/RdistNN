@@ -117,3 +117,34 @@ test_that("forest plots retain separate identities for repeated reporting target
     }
   }
 })
+
+test_that("simultaneous bands render around excluded and unselected targets", {
+  .with_partial_result_warning({
+  .with_distance_tie_warning({
+  skip_if_not_installed("ggplot2")
+  fit <- .render_ratio_fit(profile = TRUE)
+  band <- simultaneous_band(fit, draws = 199L, seed = 1L)
+  expect_identical(band$table$reason, c("zero_variance", "zero_variance", "ok", "ok", "ok"))
+  for (style in c("profile", "pointrange", "forest")) {
+    p <- plot_estimates(fit, band = band, style = style)
+    expect_warning(g <- ggplot2::ggplotGrob(p), NA)
+    expect_equal(.render_count_points(g), 5L)
+    expect_match(p$labels$caption, "over 3 of 5 targets", fixed = TRUE)
+    expect_match(p$labels$caption,
+      "2 selected target(s) excluded from the simultaneous band; see band$table$reason", fixed = TRUE)
+  }
+  # An interior target outside the family splits the simultaneous ribbon.
+  gap <- simultaneous_band(fit, target = c(3L, 5L), draws = 199L, seed = 1L)
+  p <- plot_estimates(fit, band = gap, style = "profile")
+  expect_warning(g <- ggplot2::ggplotGrob(p), NA)
+  ribbon <- ggplot2::ggplot_build(p)$data[[which(.plot_layer_geoms(p) == "GeomRibbon")[[1L]]]]
+  expect_equal(ribbon$x, c(4, 8))
+  expect_identical(length(unique(ribbon$group)), 2L)
+  none <- simultaneous_band(fit, target = 1:2, draws = 99L)
+  p <- plot_estimates(fit, band = none, style = "profile")
+  expect_identical(sum(.plot_layer_geoms(p) == "GeomRibbon"), 1L)
+  expect_match(p$labels$caption, "simultaneous band unavailable", fixed = TRUE)
+  expect_warning(ggplot2::ggplotGrob(p), NA)
+  })
+  })
+})

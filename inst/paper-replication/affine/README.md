@@ -3,8 +3,8 @@
 This bundle accompanies [*Orthogonal Inference for Conditional Z-Estimation
 without Cross-Fitting: A Distributional Nearest-Neighbor Approach*](https://jakobjuergens.com/research/#orthogonal-inference-conditional-z).
 Its `manifest.json` identifies the accepted paper snapshot, configurations,
-source hashes and saved evidence. The October 25, 2026 synchronization vendors
-paper snapshot `122ad9c` and the accepted SIPP packet
+source hashes and saved evidence. The December 25, 2026 synchronization vendors
+paper snapshot `2befb44` and the accepted raw-dollar SIPP packet
 `rdistnn-0.1.4-20261024` (fingerprint
 `5f7203f70e52646d134089a09564a91a2aea45391df8bf1ef2dc8b93bfc836a2`).
 The manifest separately records the manuscript-content snapshot.
@@ -45,9 +45,11 @@ Rendering requires R's Cairo PDF device. With CRAN R on macOS, install
 The renderer verifies the evidence archive, rebuilds eight simulation and
 thirteen SIPP table fragments, compares them with their accepted references,
 and produces six PDF figures. Output includes hashes, display manifests and
-`replication.json`. Historical transformed SIPP estimates remain saved evidence
-for the supplement's distinct target; their deprecated fitting workflow is
-not included. No learner fitting or native run caches are needed for rendering.
+`replication.json`. The transformed SIPP estimates in Supplement Table S.11 are
+saved evidence for a distinct target. They use the July signals with rank weights
+averaged at tied distances, as in the raw-dollar tables. Their packet includes
+the recomputation script, which needs unbundled observation-level fits. Their
+deprecated fitting workflow is not included. No learner fitting or native run caches are needed for rendering.
 
 ## Run the paper simulations
 

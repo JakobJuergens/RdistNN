@@ -39,7 +39,8 @@
 
 \item{...}{Not used.}
 
-\item{target}{Optional single target index for vcov.}
+\item{target}{Optional target indices selecting rows and columns of the
+joint covariance returned by vcov.}
 
 \item{parm}{Optional numeric target indices for confint.}
 
@@ -57,8 +58,9 @@ fit, only the retained reporting columns are extracted.}
 \item{interval}{Either "none" or "confidence".}
 }
 \value{
-coef returns a named vector; vcov returns one marginal matrix or a
-list of marginal matrices; confint returns a two-column matrix.
+coef returns a named vector; vcov returns the joint frozen-score
+covariance across the selected targets, with axes named by target;
+confint returns a two-column matrix.
 summary returns a classed list with coefficients, level, has_se and meta,
 plus component and per-target status tables. The coefficient table follows
 the CATE estimate/std.error/statistic/p.value/conf.low/conf.high schema.
@@ -72,7 +74,13 @@ errors. A zero or numerically unavailable ratio variance gives NA interval
 bounds, not a zero-width confidence interval.
 }
 \details{
-Covariance matrices are on the estimator scale. Prediction changes
+Covariance matrices are on the estimator scale. Joint covariance
+uses common deleted observations, frozen geometry and the paired
+frozen-score rows of each target. Its diagonal equals the stored marginal
+\code{theta_vcov} entries. Targets without an available ratio variance have
+missing rows and columns; exact zero score variance is retained as zero.
+Joint covariance supplies the arithmetic for prespecified contrasts and
+\code{\link[=simultaneous_band]{simultaneous_band()}}; neither is weak-instrument-uniform. Prediction changes
 reporting targets only, holding the observations, signals and order fixed.
 It never trains nuisance models. A supplied-training label does not verify
 the statistical or causal assumptions underlying inference.

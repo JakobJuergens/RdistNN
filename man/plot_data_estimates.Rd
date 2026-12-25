@@ -14,21 +14,40 @@ plot_data_estimates(object, level = 0.95, ...)
 
 \method{plot_data_estimates}{default}(object, level = 0.95, ...)
 
-\method{plot_data_estimates}{rdistnn_np_result}(object, level = 0.95, candidates = "default", ...)
+\method{plot_data_estimates}{rdistnn_np_result}(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 
-\method{plot_data_estimates}{rdistnn_cate_result}(object, level = 0.95, candidates = "default", ...)
+\method{plot_data_estimates}{rdistnn_cate_result}(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 
 \method{plot_data_estimates}{rdistnn_plqr_result}(
   object,
   level = 0.95,
   quantity = c("moment", "theta"),
   candidates = "default",
+  band = NULL,
   ...
 )
 
-\method{plot_data_estimates}{rdistnn_gmm_result}(object, level = 0.95, ...)
+\method{plot_data_estimates}{rdistnn_gmm_result}(object, level = 0.95, band = NULL, ...)
 
-\method{plot_data_estimates}{rdistnn_affine_ratio_result}(object, level = 0.95, candidates = "default", ...)
+\method{plot_data_estimates}{rdistnn_affine_ratio_result}(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 }
 \arguments{
 \item{object}{A fitted result object (\code{rdistnn_np_result}, \code{rdistnn_cate_result},
@@ -42,6 +61,11 @@ or \code{rdistnn_gmm_result}; \code{rdistnn_tdnn_np_result} dispatches through
 
 \item{candidates}{For grid-aware methods, \code{"default"}, \code{"all"}, or a
 character vector of stored candidate ids.}
+
+\item{band}{Optional \code{rdistnn_simultaneous_band} from \code{\link[=simultaneous_band]{simultaneous_band()}}
+computed from \code{object}. It adds simultaneous bound columns. An omitted
+\code{level} adopts the band's level. Candidate comparisons, PLQR and local
+IV-GMM fits do not accept a band.}
 
 \item{quantity}{For \code{rdistnn_plqr_result} fits, which quantity to extract:
 \code{"moment"} (default) uses the localized PLQR moments and their
@@ -62,6 +86,11 @@ coordinates \code{x0_1..x0_p}, with the original covariate names recorded in
 in \code{se} and the bound columns. The confidence level is recorded in
 \code{attr(., "level")}. Ratio fits also retain unavailable Wald bounds as
 \code{NA} when the ratio is undefined or its score variance is zero.
+With a \code{band}, the frame adds \code{sim_lower}, \code{sim_upper} and \code{sim_reason};
+targets outside the band's family have \code{NA} in all three, and excluded
+targets keep their band \code{reason}. \code{attr(., "simultaneous")} records the
+band's level, critical value, pointwise value, included and selected
+coordinate counts and theory scope.
 }
 \description{
 Returns one row per target point and coefficient with the point estimate,

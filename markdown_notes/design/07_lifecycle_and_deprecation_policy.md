@@ -9,7 +9,8 @@ shared weights, tuning, reporting, diagnostics, plots and frozen-model reuse.
 Computational support does not extend the corresponding pointwise theorem.
 
 `ratio_confidence_set()` is experimental and does not establish weak-IV-uniform
-coverage. All PLQR constructors, helpers, methods and shared-generic dispatch,
+coverage. `simultaneous_band()` and its methods are experimental; they do not
+establish simultaneous coverage. All PLQR constructors, helpers, methods and shared-generic dispatch,
 and local IV-GMM, remain experimental. Mark lifecycle status in help, articles
 and pkgdown without changing computation or adding runtime warnings solely for
 that label. [Package scope](../rdistnn_roadmap.md) records extension boundaries.

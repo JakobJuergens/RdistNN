@@ -13,6 +13,9 @@ import subprocess
 import zipfile
 
 
+ASINH_PACKET = "markdown_notes/affine_scores/sipp_development/2026-12-25_asinh_tie_averaging"
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -84,6 +87,23 @@ def preflight_sipp(paper, application):
                     "receipt_sha256": sha(packet / "receipt.json"), "localization_policy": policy}
 
 
+def preflight_asinh(paper):
+    """Validate the saved transformed-outcome rows used by the supplement."""
+    receipt = read_json(required_file(paper, f"{ASINH_PACKET}/receipt.json"))
+    files = receipt.get("files")
+    if not isinstance(files, dict) or "evidence/asinh_estimates.csv" not in files:
+        raise SystemExit("Transformed SIPP receipt is missing required evidence dependencies.")
+    for relative, expected in files.items():
+        if sha(required_file(paper / ASINH_PACKET, relative)) != expected:
+            raise SystemExit(f"Transformed SIPP receipt hash mismatch: {relative}")
+    policy = "exact_distance_block_averaging_v1"
+    if (receipt.get("localization_policy"), receipt.get("purpose"), receipt.get("n"), receipt.get("s")) != (
+            policy, "empirical", 9915, 397):
+        raise SystemExit("Transformed SIPP policy, purpose, sample or order is inconsistent.")
+    return {"packet": ASINH_PACKET, "receipt_sha256": sha(paper / ASINH_PACKET / "receipt.json"),
+            "localization_policy": policy}
+
+
 def verify_snapshot(paper, paths, commit="HEAD"):
     for relative in sorted(set(paths)):
         try:
@@ -129,6 +149,7 @@ def sync(paper, campaign, package):
     commit = subprocess.check_output(["git", "-C", str(paper), "rev-parse", "HEAD"], text=True).strip()
     status = read_json(required_file(paper, "Paper/metadata/affine_status.json"))
     active_packet, accepted_sipp = preflight_sipp(paper, status["application"])
+    transformed_sipp = preflight_asinh(paper)
     proposal_path = paper / "markdown_notes/affine_scores/simulation_program/full_10000_20261012/provenance/proposal.json"
     proposal = json.loads(proposal_path.read_text())
     source_paths = ["Codes/Simulations/bootstrap.R"]
@@ -162,6 +183,7 @@ def sync(paper, campaign, package):
         "markdown_notes/affine_scores/sipp_development/2026-10-12_code_overhaul",
         "markdown_notes/affine_scores/sipp_development/2026-10-12_overhaul/evidence",
         str(active_packet.relative_to(paper)),
+        ASINH_PACKET,
     ]
     evidence_paths = {str(path.relative_to(paper)): path
                       for root in roots for path in sorted((paper / root).rglob("*")) if path.is_file()}
@@ -221,6 +243,7 @@ def sync(paper, campaign, package):
         "production": status["production"],
         "application": status["application"],
         "accepted_sipp": accepted_sipp,
+        "transformed_sipp": transformed_sipp,
         "manuscript_source_hashes": {name: value for name, value in
                                      (status["manuscript"]["affine_content_hashes"] | status["supplement"]["source_hashes"]).items()
                                      if name.endswith(".tex") and "affine_scores" in name},
@@ -228,7 +251,7 @@ def sync(paper, campaign, package):
         "source_mapping": source_mapping,
         "evidence_files": {name: sha(path) for name, path in sorted(evidence_paths.items())},
         "reference_tables": reference_tables,
-        "scope": "Current affine simulation and SIPP replication. Historical transformed SIPP estimates are saved evidence used by the current supplement; no deprecated fit or simulation launchers are bundled.",
+        "scope": "Current affine simulation and SIPP replication. Transformed SIPP estimates are saved evidence, recomputed from the July signals with averaged distance ties; no deprecated fit or simulation launchers are bundled.",
         "source_adapters": {
             "source/bootstrap.R": {
                 "upstream_sha256": sha(paper / "Codes/Simulations/bootstrap.R"),
