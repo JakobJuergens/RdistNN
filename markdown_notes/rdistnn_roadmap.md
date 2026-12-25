@@ -41,6 +41,13 @@ The [design reference](design/README.md) specifies maintained contracts.
 - CLATE constructs paired augmented binary-IV signals from supplied nuisance
   predictions, retaining components, estimator-scale covariance and numerical
   statuses. Its summaries, plots and candidate views use the shared interfaces.
+  Paired-ratio `vcov()` returns the joint frozen-score target covariance.
+- Experimental `simultaneous_band()` gives Gaussian-multiplier sup-t bands over
+  prespecified fitted targets for single-scale DNN regression, CATE, CLATE and
+  paired-ratio fits, including candidate views. It reuses the frozen deletion
+  rows of the reported standard errors and certifies no coverage; see
+  [design note 20](design/20_simultaneous_inference.md). Estimate plots and
+  their tidy frames draw a supplied band around the pointwise intervals.
 - PLQR evaluates moments at supplied coefficients. Coefficient-level inference
   needs the documented density-backed sandwich; componentwise moment SEs do
   not supply coefficient inference.
@@ -61,10 +68,13 @@ The bounded CLATE generator and independent supplied-signal references provide
 numerical verification. Automatic nuisance learning is outside the estimator
 interface.
 
-Adaptive candidate selection, post-selection inference, simultaneous bands,
-weak-instrument-uniform guarantees and new empirical/production campaigns
-require separate scientific and interface justification. Successful tests,
-training labels and computational weighting choices do not establish them.
+Adaptive candidate selection, post-selection inference, continuum or
+cross-candidate bands, weak-instrument-uniform guarantees and new
+empirical/production campaigns require separate scientific and interface
+justification. Successful tests, training labels and computational weighting
+choices do not establish them. Simultaneous bands for TDNN, PLQR, prediction
+targets and the Stata companion are later layers of
+[design note 20](design/20_simultaneous_inference.md).
 Maintain a shared usage and presentation grammar where quantities agree in
 meaning; preserve method-specific scores, covariance and scientific limits.
 

@@ -115,7 +115,7 @@ app_name <- function(app) ifelse(app == "cate", "CATE", "Slope")
 decorate <- function(z) {
   z$app <- factor(app_name(z$application), c("CATE", "Slope"))
   if ("training_method" %in% names(z))
-    z$method <- factor(ifelse(z$training_method == "full", "Full fit", "True nuisance"), c("Full fit", "True nuisance"))
+    z$method <- factor(ifelse(z$training_method == "full", "Full-sample", "True nuisance"), c("Full-sample", "True nuisance"))
   z
 }
 selections <- list()
@@ -136,10 +136,10 @@ theme_set(theme_bw(base_size = 9.5, base_family = "sans") +
         legend.position = "bottom", legend.title = element_blank(),
         legend.key.width = grid::unit(1.3, "lines"), legend.key.height = grid::unit(.8, "lines"),
         panel.spacing = grid::unit(.6, "lines"), plot.margin = margin(5, 5, 5, 5)))
-method_colours <- c("Full fit" = "#1F4B63", "True nuisance" = "#8A4F13")
+method_colours <- c("Full-sample" = "#1F4B63", "True nuisance" = "#8A4F13")
 method_styles <- list(scale_colour_manual(values = method_colours),
-                      scale_linetype_manual(values = c("Full fit" = "solid", "True nuisance" = "dashed")),
-                      scale_shape_manual(values = c("Full fit" = 16, "True nuisance" = 1)))
+                      scale_linetype_manual(values = c("Full-sample" = "solid", "True nuisance" = "dashed")),
+                      scale_shape_manual(values = c("Full-sample" = 16, "True nuisance" = 1)))
 figures <- list()
 save_plot <- function(name, p, height, receipt) {
   figures[[name]] <<- c(list(pdf = paste0(name, ".pdf"), png = paste0(name, ".png"),
@@ -173,7 +173,7 @@ performance <- decorate(performance[order(performance$application, performance$d
 stopifnot(nrow(performance) == 52L, all(performance$N_reference == performance$mean_N),
           all(performance$coverage >= .855 & performance$coverage <= .968))
 record("performance", performance, "accepted/performance.csv + analysis/raw_metrics.csv", case_fields,
-       list(metric = "point-target coverage", replication_count = 10000, x = "exact deterministic DNN N"))
+       list(metric = "point coverage", replication_count = 10000, x = "exact deterministic DNN N"))
 nominal <- unique(performance[c("app", "design_id")]); nominal$x <- 9; nominal$y <- .954
 transition <- performance[performance$application == "cate" & performance$design_id == "C0" &
                             performance$training_method == "full" & performance$n %in% c(512, 4096, 531441), ]
@@ -190,7 +190,7 @@ p <- ggplot(performance, aes(mean_N, coverage, colour = method, linetype = metho
   scale_x_log10(breaks = c(8.5, 15, 30, 53), labels = c("8.5", "15", "30", "53"),
                 limits = c(7.5, 60), expand = c(0, 0)) +
   scale_y_continuous(breaks = c(.86, .90, .95), limits = c(.855, .968), expand = c(0, 0)) +
-  labs(x = "Exact DNN local information N", y = "Point-target coverage") +
+  labs(x = "Exact DNN local information N", y = "Point coverage") +
   guides(colour = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1), shape = guide_legend(nrow = 1))
 save_plot("performance", p, 4.15,
           list(panels = 6, coverage_reference = .95, coverage_limits = c(.855, .968),
@@ -294,8 +294,11 @@ save_plot("studentization", p, 4.5,
 
 # Tables are tabular fragments, with no floats, captions, labels, or local macros.
 fragments <- list(); table_receipts <- list()
-fmt <- function(x, digits = 4) ifelse(is.na(x), "---", formatC(x, format = "f", digits = digits))
-signed <- function(x, digits = 4) ifelse(is.na(x), "---", sprintf(paste0("%+.", digits, "f"), x))
+tex_minus <- function(text) sub("^-(?=[0-9])", "$-$", text, perl = TRUE)
+fmt <- function(x, digits = 4)
+  tex_minus(ifelse(is.na(x), "---", formatC(x, format = "f", digits = digits)))
+signed <- function(x, digits = 4)
+  tex_minus(ifelse(is.na(x), "---", sprintf(paste0("%+.", digits, "f"), x)))
 # prettyNum drops the backslash in big.mark="\\,"; insert TeX spacing after formatting.
 integer_tex <- function(x) vapply(format(x, scientific = FALSE, big.mark = ",", trim = TRUE),
   function(z) paste(strsplit(z, ",", fixed = TRUE)[[1]], collapse = "\\,"), character(1))
@@ -367,7 +370,7 @@ record("appendix_calibration", calibration_records,
        list(calibration_pairs = 10000, diagnostic_coverages = "original interval with empirical-mean or draw-specific realized-truth center",
             empirical_center_uncertainty = "no binomial uncertainty attached"))
 tabular("appendix_performance", "@{}llrrrrr@{}",
-        c(row("", "", "\\multicolumn{2}{c}{Full fitting}", "\\multicolumn{3}{c}{Coverage}"),
+        c(row("", "", "\\multicolumn{2}{c}{Full-sample fitting}", "\\multicolumn{3}{c}{Coverage}"),
           "\\cline{3-4}\\cline{5-7}",
           row("Case $(n,\\lambda_s)$", "App.", "Bias", "RMSE", "Full", "Five-fold", "True")), unlist(arows),
         list(metrics = "full-fit bias/RMSE; DNN-jackknife point coverage under three nuisance training routes", replications = 10000))
@@ -514,7 +517,7 @@ covariance_rows <- vapply(seq_len(nrow(covariance_records)), function(i) {
                                    signed(z$cross, 5), fmt(z$transfer, 4), signed(z$oracle_cross, 5))
 }, character(1))
 tabular("appendix_covariance", "@{}rrrrrr@{}",
-        row("$n$", "Component", "Target", "Cross", "$T$", "\\shortstack{Oracle cross\\\\$F-O-T$}"), covariance_rows,
+        row("$n$", "Component", "Parameter", "Cross", "$T$", "\\shortstack{Oracle cross\\\\$F-O-T$}"), covariance_rows,
         list(application = "slope", design = "C0", training = "full", localizer = "dnn", observed = 10000,
              entries = "means of draw-specific ratios to point-oracle score covariance; cross terms signed"))
 

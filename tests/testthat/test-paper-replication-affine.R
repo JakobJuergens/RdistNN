@@ -236,6 +236,12 @@ test_that("accepted evidence regenerates all current manuscript tables", {
   tables <- list.files(file.path(output, "Tables"), pattern = "\\.tex$", recursive = TRUE)
   expect_length(tables, 21L)
   for (file in tables) expect_identical(readLines(file.path(output, "Tables", file)), readLines(file.path(output, "reference", "Tables", file)))
+  # The supplement averages rank weights at tied distances for both outcomes.
+  expect_identical(manifest$transformed_sipp$localization_policy, "exact_distance_block_averaging_v1")
+  rows <- utils::read.csv(file.path(output, manifest$transformed_sipp$packet, "evidence", "asinh_estimates.csv"))
+  first <- rows[rows$profile_id == "age40_inc_p05" & rows$method == "dnn_oob", ]
+  asinh <- readLines(file.path(output, "Tables", grep("asinh", tables, value = TRUE)))
+  expect_match(asinh[startsWith(asinh, "5\\%")], sprintf("%.2f\\;(%.2f)", first$tau, first$se), fixed = TRUE)
   figures <- list.files(file.path(output, "Artifacts"), pattern = "\\.pdf$", recursive = TRUE)
   expect_length(figures, 6L)
   expect_error(bundle$env$replication_render(bundle$path, output), "already exists")

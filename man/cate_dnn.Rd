@@ -174,6 +174,9 @@ nuisance accuracy and deletion stability, see the accompanying
 This function accepts supplied oracle, out-of-fold or full-sample predictions;
 it does not verify those conditions for a learner. AIPW requires both
 arm-specific outcome means; a supplied signal is used unchanged.
+\code{\link[=confint]{confint()}} intervals are pointwise. The experimental \code{\link[=simultaneous_band]{simultaneous_band()}}
+covers a prespecified family of fitted targets jointly, under stronger
+conditions that are not checked.
 
 With \code{data}, omit \code{X}; a direct \code{pseudo_outcome} vector remains supported.
 Column selectors require \code{data}. Prediction retains the fitted metric and

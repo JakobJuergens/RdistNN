@@ -6,11 +6,11 @@
 source(.sipp_localization_source)
 source(.sipp_affine_source)
 
-render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,table_dir,
-                                      repo_root,check_only=FALSE) {
+render_sipp_401k_manuscript <- function(input_dir,historical_dir,asinh_dir,output_dir,table_dir,
+                                      repo_root,check_only=FALSE,tables_only=FALSE) {
   for(pkg in c("digest","jsonlite"))
     if(!requireNamespace(pkg,quietly=TRUE))stop("Required package: ",pkg,call.=FALSE)
-  if(!check_only&&!capabilities("cairo"))
+  if(!check_only&&!tables_only&&!capabilities("cairo"))
     stop("SIPP PDF rendering requires an R installation with Cairo support.",call.=FALSE)
   sha <- function(path)digest::digest(file=path,algo="sha256")
   json <- function(path)jsonlite::read_json(path,simplifyVector=TRUE)
@@ -49,6 +49,12 @@ render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,tabl
   historic <- json(consume(file.path(historical_dir,"provenance.json")))
   historic_path <- consume(file.path(historical_dir,"accepted_dnn_estimates.csv"),
     historic$evidence_sha256[["accepted_dnn_estimates.csv"]])
+  asinh_receipt <- json(consume(file.path(asinh_dir,"receipt.json")))
+  asinh_path <- consume(file.path(asinh_dir,"evidence/asinh_estimates.csv"),
+    asinh_receipt$files[["evidence/asinh_estimates.csv"]])
+  stopifnot(identical(asinh_receipt$purpose,"empirical"),
+    identical(asinh_receipt$localization_policy,"exact_distance_block_averaging_v1"),
+    asinh_receipt$n==accepted$n,asinh_receipt$s==397L)
   read <- function(name)read.csv(file.path(evidence,paste0(name,".csv")),stringsAsFactors=FALSE)
   estimates <- read("estimates_all"); info <- read("information"); support <- read("support")
   paired <- read("paired_training"); means <- read("component_means")
@@ -91,8 +97,9 @@ render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,tabl
       close(e$tau,h$tau);close(e$se,h$se)
     }
   }
-  asinh <- old[old$outcome_scale=="asinh_dollars",]
-  stopifnot(nrow(asinh)==14L,setequal(asinh$method,c("dnn_fullsample","dnn_crossfit")))
+  asinh <- read.csv(asinh_path,stringsAsFactors=FALSE)
+  stopifnot(nrow(asinh)==14L,all(asinh$outcome_scale=="asinh_dollars"),all(asinh$s==397L),
+    setequal(asinh$method,c("dnn_oob","dnn_crossfit")),setequal(asinh$profile_id,profiles))
   labels <- c(dnn_fullsample="All-tree",dnn_oob="Single-fit/OOB",dnn_crossfit="Five-fold")
   plabel <- function(id)paste0(as.integer(sub("age40_inc_p","",id)),"\\%")
   value <- function(x,d=2L)formatC(round(x,d),format="f",digits=d,big.mark=",",decimal.mark=".")
@@ -176,7 +183,7 @@ render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,tabl
         unlist(rows),length(rows)*3L,columns="@{}lrrrrrrr@{}")
   }
   rows <- vapply(profiles,function(id) {
-    a <- one(asinh,id,"dnn_fullsample"); b <- one(asinh,id,"dnn_crossfit")
+    a <- one(asinh,id,"dnn_oob"); b <- one(asinh,id,"dnn_crossfit")
     line(c(plabel(id),paste0("\\(",value(a$tau),"\\;(",value(a$se),")\\)"),interval(a$ci_lo,a$ci_hi),
       paste0("\\(",value(b$tau),"\\;(",value(b$se),")\\)"),interval(b$ci_lo,b$ci_hi)))
   },character(1))
@@ -238,8 +245,22 @@ render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,tabl
     reference_order=397L,alpha=fit$config$alpha,profile_titles=profile_titles,
     device="cairo_pdf",dimensions_inches=c(10.5,4.4),
     records=localization_rows[,c("profile_id","method","s","tau","se")])
-  if(check_only) {
+  if(check_only||tables_only) {
     stored <- json(file.path(output_dir,"manifest.json"))
+    if(tables_only) {
+      # Keep the published figures only while their data and plotting code are unchanged.
+      for(name in figure_names) {
+        source <- figure_records[[name]]$input
+        if(!identical(stored$input_hashes[[source]],inputs[[source]]))
+          stop("Figure input changed; redraw the figures: ",name,call.=FALSE)
+        path <- file.path(output_dir,name)
+        if(!file.exists(path)||!identical(sha(path),stored$output_hashes[[relative(path)]]))
+          stop("Published figure differs from its manifest: ",name,call.=FALSE)
+      }
+      for(path in c(.sipp_localization_source,.sipp_affine_source))
+        if(!identical(stored$renderer_sources[[relative(path)]],sha(path)))
+          stop("Plotting code changed; redraw the figures: ",relative(path),call.=FALSE)
+    }
     figure_hashes <- setNames(lapply(figure_names,function(name) {
       h <- stored$output_hashes[[relative(file.path(output_dir,name))]]
       if(is.null(h))stop("Missing figure hash: ",name,call.=FALSE)
@@ -288,7 +309,7 @@ render_sipp_401k_manuscript <- function(input_dir,historical_dir,output_dir,tabl
     dir.create(output_dir,recursive=TRUE,showWarnings=FALSE)
     dir.create(table_dir,recursive=TRUE,showWarnings=FALSE)
     for(path in names(output_text))writeLines(output_text[[path]],path,useBytes=TRUE,sep="")
-    for(name in figure_names)if(!file.copy(figure_sources[[name]],file.path(output_dir,name),overwrite=TRUE))
+    if(!tables_only)for(name in figure_names)if(!file.copy(figure_sources[[name]],file.path(output_dir,name),overwrite=TRUE))
       stop("Cannot publish figure: ",name,call.=FALSE)
   }
   invisible(manifest)

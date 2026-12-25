@@ -63,6 +63,8 @@ For tuning-grid work read `markdown_notes/design/14_integrated_tuning_grid_reuse
 for PLQR inference work read `markdown_notes/design/15_plqr_variance_estimation_rationale.md`.
 For paper-replication work read `markdown_notes/design/16_affine_replication_contract.md`.
 For CLATE/ratio work read `markdown_notes/design/17_clate_ratio_inference.md`.
+For simultaneous-band or uniform-inference work read
+`markdown_notes/design/20_simultaneous_inference.md`.
 
 ## Maintainer documentation
 

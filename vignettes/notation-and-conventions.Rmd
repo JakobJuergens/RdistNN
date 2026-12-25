@@ -190,7 +190,7 @@ Stored fields and available methods differ by estimator:
 |---|---|---|
 | `rdistnn_np_result` / `rdistnn_tdnn_np_result` | `mu` | `se`; joint target covariance from `vcov()` |
 | `rdistnn_cate_result` | `tau` | `se`; joint target covariance from `vcov()` |
-| `rdistnn_affine_ratio_result` / `rdistnn_clate_result` | `theta`, `components` | `se`, `component_vcov`, `theta_vcov` |
+| `rdistnn_affine_ratio_result` / `rdistnn_clate_result` | `theta`, `components` | `se`, `component_vcov`, `theta_vcov`; joint target covariance from `vcov()` |
 | `rdistnn_plqr_result` | `moment`, supplied `theta_eval` | Moment- and coefficient-scale fields above |
 | `rdistnn_gmm_result` | Solved `theta` | `se`, `vcov` |
 
@@ -200,7 +200,8 @@ state, including serialized fits without optional extras. Both axes follow
 `coef()` order. Prespecified contrasts still need the corresponding joint
 inference assumptions.
 
-CLATE covariance lists are marginal across targets. `component_vcov[[j]]` is
+CLATE covariance lists are marginal across targets, while `vcov()` returns
+the joint ratio covariance from the same frozen-score rows. `component_vcov[[j]]` is
 the paired two-by-two component covariance and `theta_vcov[[j]]` is the ratio
 variance. These are already on the estimator scale: do not divide by `neff`
 again. `theta_omega[[j]]` instead equals `neff[j] * theta_vcov[[j]]`.
@@ -214,5 +215,7 @@ Wald intervals; inspect `status` and `wald_available` before reporting them.
 Saved objects retain observation-level numeric inputs, outcomes or signals;
 apply the underlying data's sharing restrictions. [Diagnostics and reporting](diagnostics-reporting.html)
 and [visualisation](visualising-fits.html) cover inspection and presentation.
-Intervals are pointwise; none of these output conventions establishes the
-paper's assumptions or simultaneous confidence bands.
+`confint()` intervals are pointwise. The experimental `simultaneous_band()`
+covers a prespecified finite family of fitted targets; none of these output
+conventions establishes the paper's assumptions or the conditions for
+simultaneous coverage.

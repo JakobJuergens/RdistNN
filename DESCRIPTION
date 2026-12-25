@@ -1,6 +1,6 @@
 Package: RdistNN
 Title: Distributional Nearest-Neighbor Inference for Local Conditional Moment Models
-Version: 0.1.5
+Version: 0.1.6
 Authors@R: 
     c(person(given = "Jakob R.", family = "Juergens", email = "info@jakobjuergens.com", role = c("aut", "cre")),
       person(given = "Zakareya", family = "Chehime", role = "ctb",
@@ -57,4 +57,4 @@ URL: https://JakobJuergens.github.io/RdistNN/,
 BugReports: https://github.com/JakobJuergens/RdistNN/issues
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1

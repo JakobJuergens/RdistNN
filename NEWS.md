@@ -1,3 +1,39 @@
+# RdistNN 0.1.6 (2026-12-25)
+
+- **Changed result shape:** `vcov()` for paired-ratio and CLATE fits now returns
+  the joint frozen-score covariance across targets, named by target, instead of
+  a list of marginal matrices; `target` selects indices. Code that indexed the
+  list must be updated. The diagonal equals the unchanged stored `theta_vcov`
+  entries.
+- Add experimental `simultaneous_band()` for Gaussian-multiplier sup-t bands
+  over a prespecified family of fitted targets from single-scale DNN
+  `np_dnn()`, `cate_dnn()`, `clate_dnn()` and `affine_ratio_dnn()` fits,
+  including `candidate_fit()` views. Bands reuse the frozen deletion rows of
+  the reported jackknife standard errors on the fitted route, refit no
+  nuisance model and report excluded targets with reasons, Monte Carlo
+  accuracy, the pointwise and Sidak references and the theory scope. Rank-one
+  families reproduce the pointwise interval exactly. Fitted `confint()` stays
+  pointwise. TDNN, PLQR and local IV-GMM fits are rejected.
+- `plot_estimates()`, `plot_data_estimates()` and, through them, `autoplot()`,
+  `plot()` and the `plot_dashboard()` estimates panel accept an experimental
+  simultaneous `band`. Profile panels draw a lighter simultaneous ribbon around
+  the pointwise ribbon; forest and pointrange panels draw thin simultaneous
+  intervals around thicker pointwise ones. Captions report the level, included
+  targets, the critical value and exclusions, and state that coverage holds at
+  the evaluated targets only. The tidy frame adds `sim_lower`, `sim_upper` and
+  `sim_reason`. A band must come from the plotted fit or candidate view, and
+  plotting never draws new multipliers. Plots without a band are unchanged.
+- Synchronize the affine paper replication bundle with the December 25, 2026
+  paper snapshot. Supplement Table S.11 (transformed SIPP outcome) now averages
+  rank weights at tied distances, matching the raw-dollar tables; no interval
+  changes whether it includes zero. Three simulation tables and the figures pick
+  up the paper's current wording and minus signs. The synchronizer checks the
+  new evidence packet before replacing the bundle.
+- Pin generated documentation to roxygen2 8.1.1 in `DESCRIPTION`, the
+  alignment workflow and the contributing guide.
+- Simultaneous bands, ratio confidence-set inversion, PLQR and local IV-GMM
+  remain experimental.
+
 # RdistNN 0.1.5 (2026-10-25)
 
 ## Documentation update (2026-11-22)

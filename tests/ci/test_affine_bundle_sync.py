@@ -83,6 +83,15 @@ class ActivePacketTests(unittest.TestCase):
         (self.packet / "receipt.json").write_text(json.dumps({
             "run_id": "accepted-packet", "fit_fingerprint": "fingerprint", "files": files}))
 
+    def write_asinh(self, **changes):
+        packet = self.paper / module.ASINH_PACKET
+        rows = packet / "evidence/asinh_estimates.csv"
+        rows.parent.mkdir(parents=True, exist_ok=True)
+        rows.write_text("tau\n1\n")
+        receipt = {"localization_policy": "exact_distance_block_averaging_v1", "purpose": "empirical",
+                   "n": 9915, "s": 397, "files": {"evidence/asinh_estimates.csv": module.sha(rows)}}
+        (packet / "receipt.json").write_text(json.dumps(receipt | changes))
+
     def bundle_bytes(self):
         return {str(path.relative_to(self.bundle)): path.read_bytes()
                 for path in self.bundle.rglob("*") if path.is_file()}
@@ -103,6 +112,7 @@ class ActivePacketTests(unittest.TestCase):
         source += [f"{sipp}/{name}" for name in (
             "01_prepare_pension.R", "02_fit_cate_profiles.R", "03_profile_diagnostics.R",
             "05_export_affine_application.R", "06_localization_sensitivity.R", "07_render_affine_manuscript.R")]
+        self.write_asinh()
         historical = "markdown_notes/affine_scores/sipp_development/2026-10-12_overhaul/evidence/accepted_dnn_estimates.csv"
         references = ["Tables/Simulations/affine_production/simulation.tex",
                       "Tables/Applications/SIPP_401k/affine_overhaul_20261013/application.tex"]
@@ -141,6 +151,8 @@ class ActivePacketTests(unittest.TestCase):
         self.assertEqual((self.bundle / "source/sipp/R/helper.R").read_bytes(), (self.paper / helper).read_bytes())
         manifest = json.loads((self.bundle / "manifest.json").read_text())
         self.assertIn(historical, manifest["evidence_files"])
+        self.assertIn(module.ASINH_PACKET + "/evidence/asinh_estimates.csv", manifest["evidence_files"])
+        self.assertEqual(manifest["transformed_sipp"]["packet"], module.ASINH_PACKET)
         self.assertIn(reference, manifest["reference_tables"])
         self.assertNotEqual(self.bundle_bytes(), self.before)
 
@@ -154,6 +166,18 @@ class ActivePacketTests(unittest.TestCase):
                     self.assert_preflight_failure("Committed replication input is missing")
                 finally:
                     path.write_bytes(data)
+
+    def test_invalid_transformed_packet_leaves_bundle_intact(self):
+        self.assert_preflight_failure("Required replication input")
+        for changes in ({"localization_policy": "strict_order"}, {"purpose": "validation"}, {"n": 300}, {"s": 99}):
+            with self.subTest(changes=changes):
+                self.write_asinh(**changes)
+                self.assert_preflight_failure("inconsistent")
+        self.write_asinh(files={})
+        self.assert_preflight_failure("missing required evidence")
+        self.write_asinh()
+        (self.paper / module.ASINH_PACKET / "evidence/asinh_estimates.csv").write_text("changed\n")
+        self.assert_preflight_failure("receipt hash mismatch")
 
     def test_active_selection_preserves_packet_and_nested_fit_identities(self):
         later = self.packet.parent / "2099-12-31"

@@ -71,7 +71,9 @@ reference:
       - weights_dnn_asymp
 
   - title: S3 methods
-    desc: Conditional-effect and regression inference, prediction, shared diagnostics and candidate views.
+    desc: >
+      Conditional-effect and regression inference, prediction, shared
+      diagnostics, candidate views and experimental simultaneous bands.
     contents:
       - candidate_fit
       - diagnostics
@@ -89,6 +91,7 @@ reference:
       - coef.rdistnn_cate_result
       - vcov.rdistnn_cate_result
       - predict.rdistnn_cate_result
+      - simultaneous_band
 
   - title: Plotting
     desc: >

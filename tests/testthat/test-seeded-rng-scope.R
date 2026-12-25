@@ -7,7 +7,12 @@
     iv = function(seed) iv_demo_data(16, seed = seed)$data,
     np_subsets = function(seed) np_demo_subsets(16, K = 4, s = 3, seed = seed),
     cate_subsets = function(seed) cate_demo_subsets(16, K = 4, s = 3, seed = seed),
-    plqr_subsets = function(seed) plqr_demo_subsets(16, K = 4, s = 3, seed = seed)
+    plqr_subsets = function(seed) plqr_demo_subsets(16, K = 4, s = 3, seed = seed),
+    band = local({
+      fit <- .band_fits()$cate
+      function(seed) .with_localization_policy_warnings(
+        simultaneous_band(fit, draws = 99L, seed = seed))$critical_value
+    })
   )
   for (design in c("dgp1_linear", "dgp2_nonlinear", "dgp3_sparse_overlap",
     "dgp4_clustered", "dgp5_correlated", "dgp6_nuisance_efficiency")) {

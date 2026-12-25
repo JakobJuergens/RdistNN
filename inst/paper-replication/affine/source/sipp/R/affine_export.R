@@ -86,7 +86,7 @@ plot_sipp_401k_affine_summaries <- function(estimates, information, output_dir,
       points(r$tau * multiplier, yy, col = colors[k], pch = c(15,16,17)[k])
     }
     legend("topleft", labels, col = colors, pch = c(15,16,17), bty = "n", cex = .8)
-    mtext("Pointwise normal-reference intervals; same final local weights across training schemes.",
+    mtext("Pointwise normal-reference intervals; common DNN weights across prediction methods.",
           side = 1, line = 4.8, cex = .75)
   }
   draw_concentration <- function() {

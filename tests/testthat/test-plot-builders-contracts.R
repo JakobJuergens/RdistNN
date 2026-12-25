@@ -232,6 +232,109 @@ test_that("significance rug agrees with the extractor's intervals", {
   })
 })
 
+test_that("simultaneous band layers reproduce the band and explain it", {
+  skip_if_not_installed("ggplot2")
+  fit <- .pbc_np_fit(m = 6L, se = TRUE)
+  band <- simultaneous_band(fit, level = .8, draws = 499L, seed = 3L)
+  p <- plot_estimates(fit, band = band)
+  geoms <- .plot_layer_geoms(p)
+  expect_identical(sum(geoms == "GeomRibbon"), 2L)
+  built <- ggplot2::ggplot_build(p)
+  ribbons <- built$data[which(geoms == "GeomRibbon")]
+  expect_equal(ribbons[[1L]]$ymin, band$table$conf.low)
+  expect_equal(ribbons[[1L]]$ymax, band$table$conf.high)
+  expect_equal(ribbons[[2L]]$ymin, as.numeric(confint(fit, level = .8)[, 1L]))
+  expect_identical(attr(p$data, "level"), .8)
+  lines <- strsplit(p$labels$caption, "\n", fixed = TRUE)[[1L]]
+  expect_identical(lines[[1L]], sprintf(paste0("outer band: 80%% simultaneous over 6 of 6 targets ",
+    "(critical value %s; pointwise %s); inner band: pointwise"),
+    format(signif(band$critical_value, 3L)), format(signif(stats::qnorm(.9), 3L))))
+  expect_identical(lines[[2L]], "simultaneous at the evaluated targets only, not between them")
+  expect_match(lines[[length(lines)]], "n_eff")
+
+  for (style in c("pointrange", "forest")) {
+    q <- plot_estimates(fit, band = band, style = style)
+    segments <- which(.plot_layer_geoms(q) == "GeomSegment")
+    expect_length(segments, 2L)
+    layers <- ggplot2::ggplot_build(q)$data[segments]
+    start <- if (style == "forest") "x" else "y"
+    end <- if (style == "forest") "xend" else "yend"
+    expect_equal(sort(layers[[1L]][[start]]), sort(band$table$conf.low))
+    expect_equal(sort(layers[[1L]][[end]]), sort(band$table$conf.high))
+    expect_equal(sort(layers[[2L]][[start]]), sort(as.numeric(confint(fit, level = .8)[, 1L])))
+    expect_null(q$layers[[segments[[1L]]]]$aes_params$linewidth)
+    expect_identical(q$layers[[segments[[2L]]]]$aes_params$linewidth, 1.2)
+    expect_match(q$labels$caption, "thin intervals: 80% simultaneous over 6 of 6 targets", fixed = TRUE)
+    expect_no_match(q$labels$caption, "between them", fixed = TRUE)
+  }
+  plain <- plot_estimates(fit, style = "pointrange")
+  expect_null(plain$layers[[which(.plot_layer_geoms(plain) == "GeomSegment")]]$aes_params$linewidth)
+})
+
+test_that("a band moves the significance rug to the simultaneous bounds", {
+  .test_rng_scope({
+    skip_if_not_installed("ggplot2")
+    set.seed(64)
+    n <- 100L
+    X <- matrix(rnorm(n * 2L), n, 2L, dimnames = list(NULL, c("X1", "X2")))
+    psi <- rnorm(n, mean = 2 * X[, 1L], sd = 1)
+    X0 <- cbind(seq(-1.5, 1.5, length.out = 8L), 0)
+    fit <- cate_dnn(X = X, X0 = X0, pseudo_outcome = psi, k = 1L, s = 15L)
+    band <- simultaneous_band(fit, draws = 999L, seed = 1L)
+    df <- plot_data_estimates(fit, band = band)
+    marked <- function(lower, upper) !is.na(lower) & sign(lower) == sign(upper) & lower != 0
+    sig <- df[marked(df$sim_lower, df$sim_upper), , drop = FALSE]
+    expect_gt(nrow(sig), 0L)
+    expect_lt(nrow(sig), sum(marked(df$ci_lower, df$ci_upper)))
+    p <- plot_estimates(fit, band = band, shade_significant = TRUE)
+    geoms <- .plot_layer_geoms(p)
+    built <- ggplot2::ggplot_build(p)
+    expect_equal(sort(built$data[[which(geoms == "GeomRug")]]$x), sort(sig$x0_1))
+    expect_match(p$labels$caption, "rug: targets where the simultaneous band excludes zero", fixed = TRUE)
+  })
+})
+
+test_that("bands pass through generic plots and dashboards without new draws", {
+  skip_if_not_installed("ggplot2")
+  fit <- .pbc_np_fit(m = 6L, se = TRUE, return = c("W", "dx"))
+  band <- simultaneous_band(fit, draws = 199L, seed = 4L)
+  .test_rng_scope({
+    before <- .Random.seed
+    p <- ggplot2::autoplot(fit, band = band, style = "pointrange")
+    ggplot2::ggplot_build(p)
+    expect_identical(.Random.seed, before)
+  }, seed = 9)
+  expect_identical(p$data$sim_lower, band$table$conf.low)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  ret <- withVisible(plot(fit, band = band))
+  expect_false(ret$visible)
+  expect_identical(ret$value$data$sim_upper, band$table$conf.high)
+  testthat::local_mocked_bindings(.plot_pkg_installed = function(pkg) pkg != "patchwork",
+    .package = "RdistNN")
+  expect_message(panels <- plot_dashboard(fit, band = band), "patchwork")
+  expect_identical(panels$estimates$data$sim_lower, band$table$conf.low)
+  expect_null(panels$weights$data$sim_lower)
+})
+
+test_that("bands reject candidate comparisons and mismatched levels", {
+  skip_if_not_installed("ggplot2")
+  .test_rng_scope({
+    x_mat <- matrix(rnorm(160L), 80L, 2L, dimnames = list(NULL, c("X1", "X2")))
+    tuning <- new_tuning("band_plot_candidates", eval = function(...) list(s = 12L),
+      eval_grid = function(...) data.frame(s = c(8L, 12L)))
+    grid <- np_dnn(X = x_mat, X0 = cbind(seq(-1, 1, length.out = 4L), 0),
+      Y = x_mat[, 1L] + rnorm(80L), tuning = tuning, tuning_mode = "grid")
+  }, seed = 67)
+  band <- simultaneous_band(grid, draws = 99L, seed = 1L)
+  expect_s3_class(plot_estimates(grid, band = band), "ggplot")
+  error <- .expect_band_condition(plot_estimates(grid, candidates = "all", band = band),
+    "argument_invalid", "band")
+  expect_match(conditionMessage(error), "candidate_fit", fixed = TRUE)
+  .expect_band_condition(plot_estimates(grid, level = .9, band = band), "argument_invalid", "level")
+  expect_identical(attr(plot_estimates(grid, level = .95, band = band)$data, "level"), .95)
+})
+
 test_that("built weight layers match the weights frame across views", {
   skip_if_not_installed("ggplot2")
   fit <- .pbc_np_fit(m = 2L, se = FALSE, return = c("W", "dx"))

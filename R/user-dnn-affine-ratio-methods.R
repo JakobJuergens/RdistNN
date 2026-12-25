@@ -6,7 +6,8 @@
 #' bounds, not a zero-width confidence interval.
 #'
 #' @param object,x A fitted rdistnn_affine_ratio_result or rdistnn_clate_result.
-#' @param target Optional single target index for vcov.
+#' @param target Optional target indices selecting rows and columns of the
+#'   joint covariance returned by vcov.
 #' @param parm Optional numeric target indices for confint.
 #' @param level Confidence level in (0,1).
 #' @param newdata Optional reporting-target matrix/data frame. For a data-frame
@@ -17,14 +18,21 @@
 #' @param digits Printing precision.
 #' @param ... Not used.
 #'
-#' @return coef returns a named vector; vcov returns one marginal matrix or a
-#'   list of marginal matrices; confint returns a two-column matrix.
+#' @return coef returns a named vector; vcov returns the joint frozen-score
+#'   covariance across the selected targets, with axes named by target;
+#'   confint returns a two-column matrix.
 #'   summary returns a classed list with coefficients, level, has_se and meta,
 #'   plus component and per-target status tables. The coefficient table follows
 #'   the CATE estimate/std.error/statistic/p.value/conf.low/conf.high schema.
 #'   predict returns a vector, a fit/se.fit list or a fit/lwr/upr matrix.
 #'   Printing returns its input invisibly.
-#' @details Covariance matrices are on the estimator scale. Prediction changes
+#' @details Covariance matrices are on the estimator scale. Joint covariance
+#'   uses common deleted observations, frozen geometry and the paired
+#'   frozen-score rows of each target. Its diagonal equals the stored marginal
+#'   `theta_vcov` entries. Targets without an available ratio variance have
+#'   missing rows and columns; exact zero score variance is retained as zero.
+#'   Joint covariance supplies the arithmetic for prespecified contrasts and
+#'   [simultaneous_band()]; neither is weak-instrument-uniform. Prediction changes
 #'   reporting targets only, holding the observations, signals and order fixed.
 #'   It never trains nuisance models. A supplied-training label does not verify
 #'   the statistical or causal assumptions underlying inference.
@@ -55,15 +63,17 @@ vcov.rdistnn_affine_ratio_result <- function(object, target = NULL, ...) {
   if (is.null(object$theta_vcov)) {
     .dnn_abort("extra_unavailable", "This fit has no covariance; refit with se = TRUE and an active jackknife.")
   }
-  if (is.null(target)) {
-    if (length(object$theta_vcov) == 1L) {
-      return(object$theta_vcov[[1L]])
-    }
-    return(object$theta_vcov)
+  m <- length(object$theta)
+  idx <- if (is.null(target)) {
+    seq_len(m)
+  } else {
+    .validate_index_vector(target, m, "target", label = "target indices")
   }
-  target <- .affine_integer(target, "target")
-  if (target > length(object$theta_vcov)) .abort_bad_arg("target", "must select an existing target")
-  object$theta_vcov[[target]]
+  rows <- .affine_ratio_rows(object, .affine_prediction_state(object), idx)
+  n <- nrow(rows)
+  V <- .covariance_matrix(rows, (n - 1) / n, center = FALSE, allow_failure = TRUE)
+  dimnames(V) <- rep(list(paste0("target_", idx)), 2L)
+  V
 }
 
 .affine_wald_bounds <- function(object, level) {
@@ -226,9 +236,12 @@ predict.rdistnn_affine_ratio_result <- function(
 
 #' @rdname plot_data_estimates
 #' @export
-plot_data_estimates.rdistnn_affine_ratio_result <- function(object, level = .95, candidates = "default", ...) {
+plot_data_estimates.rdistnn_affine_ratio_result <- function(object, level = .95, candidates = "default",
+                                                            band = NULL, ...) {
   .dnn_reuse_scope(object)
+  level <- .plot_band_level(level, band, missing(level))
   if (!.plot_candidates_is_default(candidates)) {
+    .plot_reject_band_candidates(band)
     return(.plot_candidate_estimates_frame(object, candidates, level, "plot_data_estimates")$data)
   }
   out <- .plot_data_estimates_frame(matrix(object$theta, nrow = 1L),
@@ -236,6 +249,7 @@ plot_data_estimates.rdistnn_affine_ratio_result <- function(object, level = .95,
   ci <- .affine_wald_bounds(object, level)
   out$ci_lower <- ci[, 1L]
   out$ci_upper <- ci[, 2L]
+  out <- .plot_attach_band(out, object, band)
   .affine_warn_partial(object$status, requested_covariance = !is.null(object$se))
   out
 }

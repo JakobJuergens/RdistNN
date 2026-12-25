@@ -36,6 +36,10 @@ test_that("visual baselines for the core panels", {
   )
 
   vdiffr::expect_doppelganger("cate estimates profile", plot_estimates(fit))
+  band <- simultaneous_band(fit, draws = 999L, seed = 1L)
+  vdiffr::expect_doppelganger("cate estimates simultaneous band", plot_estimates(fit, band = band))
+  vdiffr::expect_doppelganger("cate estimates simultaneous pointrange",
+    plot_estimates(fit, band = band, style = "pointrange"))
   vdiffr::expect_doppelganger("weights kernel", plot_weights(fit, type = "kernel", targets = 3L))
   vdiffr::expect_doppelganger("weights cumulative", plot_weights(fit, type = "cumulative"))
   vdiffr::expect_doppelganger("overlap mass", plot_overlap(fit, type = "mass"))

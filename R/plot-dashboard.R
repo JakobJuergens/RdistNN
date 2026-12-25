@@ -49,7 +49,8 @@
 #' of ggplot objects with a message.
 #'
 #' @param object A fitted result object (`rdistnn_cate_result`, `rdistnn_clate_result` or `rdistnn_np_result`).
-#' @param ... Passed on to [plot_estimates()] for the estimates panel.
+#' @param ... Passed on to [plot_estimates()] for the estimates panel,
+#'   including a simultaneous `band`.
 #'
 #' @return A patchwork object (or a named list of ggplots when patchwork
 #'   is unavailable).

@@ -71,6 +71,8 @@ the first place to look, then the relevant integration or numerical suite.
 | Shared diagnostics validation and printing | `test-user-dnn-diagnostics.R` |
 | Printed localization fractions, causal arm/contribution summaries and training-observation counts | `test-user-localization-reporting.R`, `test-user-nobs.R` |
 | Shared pointwise confidence levels across result, prediction, candidate and plot consumers, plus simulation interval metrics | `test-user-confidence-levels.R` |
+| Experimental simultaneous bands: engine statuses, rank-one exactness, Sidak/pointwise bounds, order statistics, draw chunking, layer-1 row adapters, routes, candidate views, reductions, seed scope and conditions | `test-simultaneous-engine.R`, `test-simultaneous-band.R`, `helper-simultaneous.R` |
+| Simultaneous band plotting: frame columns and fit identity, built ribbons/segments, captions, rug, pass-through, exclusions and CLATE views | `test-plot-data-contracts.R`, `test-plot-builders-contracts.R`, `test-plot-estimate-rendering.R`, `test-clate-plots.R` |
 | Estimator diagnostics: NP outcomes, CATE overlap, PLQR Gram/Jacobian | `test-user-np-diagnostics.R`, `test-user-cate-diagnostics.R`, `test-user-plqr-diagnostics.R` |
 | Candidate diagnostics, metadata and plot integration | `test-tuning-grid-diagnostics.R`, `test-tuning-grid-diagnostics-plots.R`, `test-plot-*` |
 | CATE simulations | `test-sim-cate-data.R`, `test-sim-cate-one-rep.R`, `test-sim-cate-run.R`, `test-sim-cate-summary.R`, `test-sim-cate-tuning*.R` |

@@ -107,3 +107,50 @@
     )[1L, ]
   )
 }
+
+# Common deleted observations with frozen supplied signals on the fitted
+# jackknife route: `fast` freezes fitted ranks, `loo` refits deletion geometry.
+# Joint covariance and simultaneous rows share this n x m deletion matrix.
+.cate_covariance_deletions <- function(object, target = NULL) {
+  jackknife <- object$meta$jackknife
+  if (is.null(object$se) || is.null(jackknife) ||
+      !(jackknife %in% c("fast", "loo"))) {
+    .dnn_abort("extra_unavailable", "Covariance is not available. Refit with `se = TRUE` and an active jackknife.")
+  }
+  model <- .cate_validate_prediction_model(object$.model)
+  required <- if (identical(jackknife, "loo")) {
+    c("inference_distance", "inference_ctx")
+  } else {
+    c("distance", "ctx")
+  }
+  if (!all(required %in% names(model))) {
+    .dnn_abort("state_invalid", "This object lacks fitted geometry for covariance. Refit with the current cate_dnn().")
+  }
+  x0_mat <- .dnn_resolve_targets(model$x_mat, X0 = object$x0)
+  ranking <- if (identical(jackknife, "fast")) .dnn_retained_ranking(object, target) else NULL
+  if (!is.null(target)) x0_mat <- x0_mat[target, , drop = FALSE]
+  loo <- .dnn_jackknife_loo_array(
+    x_mat = model$x_mat, x0_mat = x0_mat, signal = model$psi,
+    distance = model[[required[[1L]]]], ctx = model[[required[[2L]]]],
+    method = model$method, k = model$k, s = model$s,
+    normalize = model$normalize, signal_arg = "pseudo_outcome",
+    jackknife = jackknife,
+    precomputed_ranks = ranking$ranks,
+    precomputed_groups = if (is.null(ranking)) model$groups else ranking$groups
+  )
+  matrix(loo, nrow = nrow(model$x_mat))
+}
+
+#' @exportS3Method .dnn_simultaneous_rows rdistnn_cate_result
+#' @noRd
+.dnn_simultaneous_rows.rdistnn_cate_result <- function(object, target, parm = NULL, ...) {
+  .simultaneous_scalar_parm(parm)
+  .simultaneous_require_uncertainty(!is.null(object$se) &&
+    isTRUE(object$meta$jackknife %in% c("fast", "loo")))
+  rows <- .simultaneous_center(.cate_covariance_deletions(object, target))
+  se <- object$se[target]
+  .simultaneous_rows(rows, target, "tau", object$tau[target], se,
+    ifelse(is.finite(se), "ok", "covariance_unavailable"), route = object$meta$jackknife,
+    meta = .simultaneous_meta(object, target, "tau",
+      object$meta$target_notices$weight_concentration))
+}

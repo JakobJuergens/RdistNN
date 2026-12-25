@@ -21,6 +21,7 @@ plot_estimates(
   x_var = NULL,
   shade_significant = FALSE,
   candidates = "default",
+  band = NULL,
   ...
 )
 
@@ -48,10 +49,12 @@ autoplot.rdistnn_gmm_result(object, ...)
 \item{object}{A fitted result object accepted by
 \code{\link[=plot_data_estimates]{plot_data_estimates()}}.}
 
-\item{level}{Confidence level for the bounds (default \code{0.95}).}
+\item{level}{Confidence level for the bounds (default \code{0.95}). With a
+\code{band}, an omitted \code{level} adopts the band's level; a supplied level
+must equal it.}
 
 \item{style}{One of \code{"auto"}, \code{"profile"}, \code{"pointrange"}, or
-\code{"forest"}. \code{"auto"} picks a profile band when a profile axis exists
+\code{"forest"}. \code{"auto"} picks a profile ribbon when a profile axis exists
 and there are at least four targets, a forest layout for \verb{2..12}
 non-profile targets, and pointranges otherwise.}
 
@@ -61,12 +64,16 @@ column name, or a coordinate index.}
 
 \item{shade_significant}{Logical (default \code{FALSE}); for profile-style
 CATE/CLATE panels, add a rug along the axis where the confidence interval
-excludes zero. Intervals are marked, never point estimates.}
+excludes zero. Intervals are marked, never point estimates. With a
+\code{band}, the rug marks targets where the simultaneous band excludes zero.}
 
 \item{candidates}{Candidate rows to compare for grid fits. The default
 \code{"default"} preserves the scalar-fit display. Use \code{"all"} or a
 character vector of candidate ids to compare stored grid candidates
-without refitting.}
+without refitting. Candidate comparisons do not accept a \code{band}.}
+
+\item{band}{Optional \code{rdistnn_simultaneous_band} from
+\code{\link[=simultaneous_band]{simultaneous_band()}} computed from \code{object}; see Simultaneous bands.}
 
 \item{...}{Passed to methods (for \code{autoplot()}/\code{plot()}) or ignored.}
 
@@ -78,10 +85,10 @@ A ggplot object.
 \description{
 The estimate panel of the plotting layer: point estimates with normal
 confidence bounds from the stored estimator-specific standard errors, drawn as a
-profile band when the targets vary along a single stored coordinate, as
+pointwise ribbon when the targets vary along a single stored coordinate, as
 a forest layout for small non-profile target sets, and as pointranges
 otherwise. \code{autoplot()} and \code{plot()} on \code{rdistnn_np_result}, \code{rdistnn_cate_result} and \code{rdistnn_affine_ratio_result}
-objects delegate here.
+objects delegate here, as does the estimates panel of \code{\link[=plot_dashboard]{plot_dashboard()}}.
 }
 \details{
 Every panel carries an honesty caption with the median effective sample
@@ -89,6 +96,20 @@ size across targets (when weight diagnostics are available) and the
 kernel order \code{s} with its provenance (\code{paper_default} or \code{manual}).
 CATE and CLATE panels draw a dashed zero reference line.
 }
+\section{Simultaneous bands}{
+
+A precomputed \code{band} from the experimental \code{\link[=simultaneous_band]{simultaneous_band()}} adds a
+simultaneous layer around the pointwise intervals: a lighter outer ribbon
+in profile panels, and thin outer segments around thicker pointwise
+segments in forest and pointrange panels. Plotting never draws
+multipliers. The band must come from the plotted fit (or candidate view);
+it may cover a subset of targets, and the remaining targets keep their
+pointwise intervals. The caption states the level, the number of included
+targets, the critical value beside the pointwise value and any excluded
+targets. Lines joining profile targets do not form a continuum band:
+coverage is simultaneous at the evaluated targets only.
+}
+
 \section{Experimental methods}{
 
 Methods for \code{rdistnn_plqr_result} objects are experimental, as is all PLQR
@@ -105,5 +126,6 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   X0 <- cbind(seq(-1, 1, length.out = 6), 0)
   fit <- np_dnn(X = x_mat, X0 = X0, Y = y_vec, k = 1L, s = 12L)
   plot_estimates(fit)
+  plot_estimates(fit, band = simultaneous_band(fit, draws = 999, seed = 1))
 }
 }

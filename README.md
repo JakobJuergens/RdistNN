@@ -11,7 +11,7 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![test-coverage](https://github.com/JakobJuergens/RdistNN/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JakobJuergens/RdistNN/actions/workflows/test-coverage.yaml)
 <!-- badges: end -->
 
-Version **0.1.5**. See [NEWS](NEWS.md) for changes.
+Version **0.1.6**. See [NEWS](NEWS.md) for changes.
 
 **RdistNN** estimates conditional treatment effects and regression
 functions using distributional nearest-neighbor (DNN) weights. Choose
@@ -43,7 +43,7 @@ macOS, or an R-compatible compiler on Linux. For plots, also install
 `ggplot2`; dashboards can use `patchwork`.
 
 For the version-pinned release, use
-`pak::pak("JakobJuergens/RdistNN@v0.1.5")`.
+`pak::pak("JakobJuergens/RdistNN@v0.1.6")`.
 
 For reproducible installation, retain the full source commit or checked
 archive identity; see
@@ -149,9 +149,9 @@ stages can make Wald intervals unreliable.
 
 CATE, regression and CLATE share `summary()`, `coef()`, `confint()`,
 `predict()` and `diagnostics()`. Saved-fit prediction evaluates new
-profiles using retained observations and signals. CATE and NP/TDNN
-expose joint target covariance through `vcov()`; CLATE reports paired
-covariance for each target.
+profiles using retained observations and signals. CATE, NP/TDNN and
+CLATE expose joint target covariance through `vcov()`; CLATE also
+retains paired component covariance for each target.
 
 Use `plot_weights()` for localization, `plot_overlap()` for treatment or
 instrument support, and `plot_tuning()` after a grid fit. See the
@@ -171,11 +171,13 @@ explains the default rule and candidate fits.
 
 ## Interpreting inference
 
-Intervals are pointwise. The sampling framework assumes independent
-observations; cluster and survey-design inference are not supplied.
-Supply aligned nuisance predictions and inspect localization and arm
-support. Clipping and diagnostics do not establish identification or
-valid inference.
+`confint()` intervals are pointwise; the experimental
+`simultaneous_band()` covers a prespecified family of fitted DNN targets
+jointly, under conditions the package does not check. The sampling
+framework assumes independent observations; cluster and survey-design
+inference are not supplied. Supply aligned nuisance predictions and
+inspect localization and arm support. Clipping and diagnostics do not
+establish identification or valid inference.
 
 Observations at exactly equal computed distance under the selected
 metric share the average of their rank weights. Inference with

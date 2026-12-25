@@ -109,6 +109,30 @@ test_that("CLATE plot data survive serialization and candidate extraction", {
   expect_match(conditionMessage(err), "[Rr]efit")
 })
 
+test_that("CLATE estimate plots draw bands from the fit or its candidate view", {
+  skip_if_not_installed("ggplot2")
+  fit <- .clate_plot_fit()
+  band <- simultaneous_band(fit, draws = 199L, seed = 2L)
+  p <- plot_estimates(fit, band = band)
+  expect_identical(sum(.plot_layer_geoms(p) == "GeomRibbon"), 2L)
+  expect_true("GeomHline" %in% .plot_layer_geoms(p))
+  expect_identical(p$data$sim_upper, band$table$conf.high)
+  expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
+  a <- .clate_fit_arguments()
+  a$s <- NULL
+  a$tuning <- .clate_alignment_tuning()
+  expect_warning(grid <- do.call(clate_dnn, c(a, list(tuning_mode = "grid"))), "infeasible",
+    class = "rdistnn_infeasible_candidates_warning")
+  view <- candidate_fit(grid, 1L)
+  view_band <- simultaneous_band(view, draws = 199L, seed = 2L)
+  q <- plot_estimates(view, band = view_band, style = "pointrange")
+  expect_identical(q$data$sim_lower, view_band$table$conf.low)
+  expect_s3_class(ggplot2::ggplot_build(q), "ggplot_built")
+  .expect_band_condition(plot_estimates(grid, band = view_band), "argument_invalid", "band")
+  .expect_band_condition(plot_estimates(grid, candidates = "all", band = view_band),
+    "argument_invalid", "band")
+})
+
 test_that("ratio plot bounds retain per-target Wald availability", {
   .with_partial_result_warning({
   skip_if_not_installed("ggplot2")

@@ -110,6 +110,26 @@
   V
 }
 
+# Simultaneous rows use the joint covariance's deletion builder on the fitted
+# route. The public layer gates TDNN; signed two-scale weights reuse this path.
+#' @exportS3Method .dnn_simultaneous_rows rdistnn_np_result
+#' @noRd
+.dnn_simultaneous_rows.rdistnn_np_result <- function(object, target, parm = NULL, ...) {
+  .simultaneous_scalar_parm(parm)
+  jackknife <- object$meta$jackknife
+  .simultaneous_require_uncertainty(!is.null(object$se) &&
+    isTRUE(jackknife %in% c("fast", "loo")))
+  model <- .np_prediction_state(object)
+  ranking <- if (identical(jackknife, "fast")) .dnn_retained_ranking(object, target) else NULL
+  deletions <- .np_covariance_deletions(model, object$x0[target, , drop = FALSE],
+    ranking$ranks, jackknife, ranking$groups)
+  se <- object$se[target]
+  .simultaneous_rows(.simultaneous_center(deletions), target, "mu", object$mu[target], se,
+    ifelse(is.finite(se), "ok", "covariance_unavailable"), route = jackknife,
+    meta = .simultaneous_meta(object, target, "mu",
+      object$meta$target_notices$weight_concentration))
+}
+
 .np_dnn_jackknife_se_loo <- function(
   x_mat, x0_mat, y, distance, method, k, s, normalize, ctx,
   jackknife = c("fast", "loo"),

@@ -54,6 +54,9 @@
 #' This function accepts supplied oracle, out-of-fold or full-sample predictions;
 #' it does not verify those conditions for a learner. AIPW requires both
 #' arm-specific outcome means; a supplied signal is used unchanged.
+#' [confint()] intervals are pointwise. The experimental [simultaneous_band()]
+#' covers a prespecified family of fitted targets jointly, under stronger
+#' conditions that are not checked.
 #'
 #' With `data`, omit `X`; a direct `pseudo_outcome` vector remains supported.
 #' Column selectors require `data`. Prediction retains the fitted metric and
