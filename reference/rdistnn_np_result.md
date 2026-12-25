@@ -114,11 +114,15 @@ arithmetic recovers representable results after intermediate overflow or
 underflow. Unrepresentable nonzero variances raise a rescaling error
 instead of giving infinite or false-zero SEs.
 
-Intervals are pointwise normal-reference intervals. A zero SE gives
-collapsed Wald bounds and, for a nonzero mean, an infinite statistic and
-zero p-value; zero divided by zero gives undefined statistics/p-values.
-Zero estimated variance does not establish negligible bias or coverage.
-Missing fitted uncertainty gives `NA` summary columns and an error from
+Intervals are pointwise normal-reference intervals. For DNN fits, the
+experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+covers a prespecified family of fitted targets from the same deletion
+rows; TDNN fits are not yet supported. A zero SE gives collapsed Wald
+bounds and, for a nonzero mean, an infinite statistic and zero p-value;
+zero divided by zero gives undefined statistics/p-values. Zero estimated
+variance does not establish negligible bias or coverage. Missing fitted
+uncertainty gives `NA` summary columns and an error from
 [`confint()`](https://rdrr.io/r/stats/confint.html)/[`vcov()`](https://rdrr.io/r/stats/vcov.html).
 Prediction can request uncertainty even if the original fit used
 `se = FALSE`, provided the orders permit deletion.

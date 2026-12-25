@@ -1,5 +1,57 @@
 # Changelog
 
+## RdistNN 0.1.6 (2026-12-25)
+
+- **Changed result shape:**
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) for paired-ratio and
+  CLATE fits now returns the joint frozen-score covariance across
+  targets, named by target, instead of a list of marginal matrices;
+  `target` selects indices. Code that indexed the list must be updated.
+  The diagonal equals the unchanged stored `theta_vcov` entries.
+- Add experimental
+  [`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  for Gaussian-multiplier sup-t bands over a prespecified family of
+  fitted targets from single-scale DNN
+  [`np_dnn()`](https://JakobJuergens.github.io/RdistNN/reference/np_dnn.md),
+  [`cate_dnn()`](https://JakobJuergens.github.io/RdistNN/reference/cate_dnn.md),
+  [`clate_dnn()`](https://JakobJuergens.github.io/RdistNN/reference/clate_dnn.md)
+  and
+  [`affine_ratio_dnn()`](https://JakobJuergens.github.io/RdistNN/reference/affine_ratio_dnn.md)
+  fits, including
+  [`candidate_fit()`](https://JakobJuergens.github.io/RdistNN/reference/candidate_fit.md)
+  views. Bands reuse the frozen deletion rows of the reported jackknife
+  standard errors on the fitted route, refit no nuisance model and
+  report excluded targets with reasons, Monte Carlo accuracy, the
+  pointwise and Sidak references and the theory scope. Rank-one families
+  reproduce the pointwise interval exactly. Fitted
+  [`confint()`](https://rdrr.io/r/stats/confint.html) stays pointwise.
+  TDNN, PLQR and local IV-GMM fits are rejected.
+- [`plot_estimates()`](https://JakobJuergens.github.io/RdistNN/reference/plot_estimates.md),
+  [`plot_data_estimates()`](https://JakobJuergens.github.io/RdistNN/reference/plot_data_estimates.md)
+  and, through them, `autoplot()`,
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and the
+  [`plot_dashboard()`](https://JakobJuergens.github.io/RdistNN/reference/plot_dashboard.md)
+  estimates panel accept an experimental simultaneous `band`. Profile
+  panels draw a lighter simultaneous ribbon around the pointwise ribbon;
+  forest and pointrange panels draw thin simultaneous intervals around
+  thicker pointwise ones. Captions report the level, included targets,
+  the critical value and exclusions, and state that coverage holds at
+  the evaluated targets only. The tidy frame adds `sim_lower`,
+  `sim_upper` and `sim_reason`. A band must come from the plotted fit or
+  candidate view, and plotting never draws new multipliers. Plots
+  without a band are unchanged.
+- Synchronize the affine paper replication bundle with the December 25,
+  2026 paper snapshot. Supplement Table S.11 (transformed SIPP outcome)
+  now averages rank weights at tied distances, matching the raw-dollar
+  tables; no interval changes whether it includes zero. Three simulation
+  tables and the figures pick up the paper’s current wording and minus
+  signs. The synchronizer checks the new evidence packet before
+  replacing the bundle.
+- Pin generated documentation to roxygen2 8.1.1 in `DESCRIPTION`, the
+  alignment workflow and the contributing guide.
+- Simultaneous bands, ratio confidence-set inversion, PLQR and local
+  IV-GMM remain experimental.
+
 ## RdistNN 0.1.5 (2026-10-25)
 
 ### Documentation update (2026-11-22)

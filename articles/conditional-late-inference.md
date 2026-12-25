@@ -56,9 +56,13 @@ gives a worked deletion example. Old tied saved fits require refitting.
 | `neff[j]` | Inverse sum of squared reporting weights |
 
 `theta_vcov` already includes the local sample-size scaling. Do not
-divide it by `neff` again. Covariance lists are marginal across
-reporting targets; they do not supply covariance between different
-targets or simultaneous confidence bands.
+divide it by `neff` again. The stored `theta_vcov` list is marginal
+across reporting targets. `vcov(fit)` returns the joint covariance
+between targets from the same frozen-score rows; its diagonal equals the
+stored marginal variances. The experimental `simultaneous_band(fit)`
+uses those rows for a band over a prespecified family of targets. It
+assumes a positive local first stage at every included target and is not
+weak-instrument-uniform.
 
 ``` r
 

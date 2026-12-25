@@ -9,7 +9,7 @@ with DNN-based local weights."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ with DNN-based local weights."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>CATE via DNN rank-weighted pseudo-outcome averaging</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/user-dnn-cate.R" class="external-link"><code>R/user-dnn-cate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/user-dnn-cate.R" class="external-link"><code>R/user-dnn-cate.R</code></a></small>
       <div class="d-none name"><code>cate_dnn.Rd</code></div>
     </div>
 
@@ -249,7 +249,10 @@ nuisance accuracy and deletion stability, see the accompanying
 <a href="https://arxiv.org/abs/2610.38965" class="external-link">paper</a>.
 This function accepts supplied oracle, out-of-fold or full-sample predictions;
 it does not verify those conditions for a learner. AIPW requires both
-arm-specific outcome means; a supplied signal is used unchanged.</p>
+arm-specific outcome means; a supplied signal is used unchanged.
+<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> intervals are pointwise. The experimental <code><a href="simultaneous_band.html">simultaneous_band()</a></code>
+covers a prespecified family of fitted targets jointly, under stronger
+conditions that are not checked.</p>
 <p>With <code>data</code>, omit <code>X</code>; a direct <code>pseudo_outcome</code> vector remains supported.
 Column selectors require <code>data</code>. Prediction retains the fitted metric and
 context even if a registered distance name is subsequently replaced.</p>

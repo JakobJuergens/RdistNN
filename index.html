@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Version <strong>0.1.5</strong>. See <a href="NEWS.html">NEWS</a> for changes.</p>
+<p>Version <strong>0.1.6</strong>. See <a href="NEWS.html">NEWS</a> for changes.</p>
 <p><strong>RdistNN</strong> estimates conditional treatment effects and regression functions using distributional nearest-neighbor (DNN) weights. Choose covariate profiles, fit local estimates, and inspect jackknife standard errors, local support and tuning sensitivity. For causal estimation, you supply nuisance predictions; the package constructs the adjusted signals and performs local estimation.</p>
 <p>The package accompanies <a href="https://arxiv.org/abs/2610.38965" class="external-link"><em>Orthogonal Inference for Conditional Z-Estimation without Cross-Fitting: A Distributional Nearest-Neighbor Approach</em></a>.</p>
 <p><a href="https://JakobJuergens.github.io/RdistNN/articles/getting-started.html">Get started</a> · <a href="https://JakobJuergens.github.io/RdistNN/reference/index.html">Function reference</a> · <a href="https://github.com/JakobJuergens/RdistNN_stata" class="external-link">Stata companion</a></p>
@@ -61,7 +61,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span>  <span class="co"># once</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"JakobJuergens/RdistNN"</span><span class="op">)</span></span></code></pre></div>
 <p>This installs production <code>master</code>. R 4.1.0 or newer, Rcpp and a C++17 compiler are required: Rtools on Windows, Xcode command line tools on macOS, or an R-compatible compiler on Linux. For plots, also install <code>ggplot2</code>; dashboards can use <code>patchwork</code>.</p>
-<p>For the version-pinned release, use <code>pak::pak("JakobJuergens/RdistNN@v0.1.5")</code>.</p>
+<p>For the version-pinned release, use <code>pak::pak("JakobJuergens/RdistNN@v0.1.6")</code>.</p>
 <p>For reproducible installation, retain the full source commit or checked archive identity; see <a href="https://github.com/JakobJuergens/RdistNN/blob/master/RELEASING.md" class="external-link">RELEASING.md</a>.</p>
 </div>
 <div class="section level2">
@@ -170,14 +170,14 @@
 <div class="section level2">
 <h2 id="reporting-plots-and-tuning">Reporting, plots and tuning<a class="anchor" aria-label="anchor" href="#reporting-plots-and-tuning"></a>
 </h2>
-<p>CATE, regression and CLATE share <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="reference/diagnostics.html">diagnostics()</a></code>. Saved-fit prediction evaluates new profiles using retained observations and signals. CATE and NP/TDNN expose joint target covariance through <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>; CLATE reports paired covariance for each target.</p>
+<p>CATE, regression and CLATE share <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="reference/diagnostics.html">diagnostics()</a></code>. Saved-fit prediction evaluates new profiles using retained observations and signals. CATE, NP/TDNN and CLATE expose joint target covariance through <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>; CLATE also retains paired component covariance for each target.</p>
 <p>Use <code><a href="reference/plot_weights.html">plot_weights()</a></code> for localization, <code><a href="reference/plot_overlap.html">plot_overlap()</a></code> for treatment or instrument support, and <code><a href="reference/plot_tuning.html">plot_tuning()</a></code> after a grid fit. See the <a href="https://JakobJuergens.github.io/RdistNN/articles/visualising-fits.html">plotting guide</a> for retained-data requirements and dashboards. Saved objects retain observation-level numeric data and inherit the data’s sharing restrictions.</p>
 <p>The default is exact DNN with <code>k = 1</code>. The order <code>s</code> controls localization: larger <code>s</code> concentrates weight closer to the target. Set <code>s</code> explicitly or use <code>tuning_mode = "grid"</code> for sensitivity comparisons; grids do not select a preferred fit. Jackknife uncertainty requires <code>s &lt; n</code>. The <a href="https://JakobJuergens.github.io/RdistNN/articles/kernel-order-tuning.html">tuning guide</a> explains the default rule and candidate fits.</p>
 </div>
 <div class="section level2">
 <h2 id="interpreting-inference">Interpreting inference<a class="anchor" aria-label="anchor" href="#interpreting-inference"></a>
 </h2>
-<p>Intervals are pointwise. The sampling framework assumes independent observations; cluster and survey-design inference are not supplied. Supply aligned nuisance predictions and inspect localization and arm support. Clipping and diagnostics do not establish identification or valid inference.</p>
+<p><code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> intervals are pointwise; the experimental <code><a href="reference/simultaneous_band.html">simultaneous_band()</a></code> covers a prespecified family of fitted DNN targets jointly, under conditions the package does not check. The sampling framework assumes independent observations; cluster and survey-design inference are not supplied. Supply aligned nuisance predictions and inspect localization and arm support. Clipping and diagnostics do not establish identification or valid inference.</p>
 <p>Observations at exactly equal computed distance under the selected metric share the average of their rank weights. Inference with persistent distance ties is not established. The <a href="https://JakobJuergens.github.io/RdistNN/articles/dnn-weights.html#exact-distance-ties">weight guide</a> explains tie handling, survivor weights and realized support.</p>
 <p>The <a href="https://arxiv.org/abs/2610.38965" class="external-link">accompanying paper</a> states the identification, nuisance-learning, localization and bias conditions for inference.</p>
 </div>

@@ -1,6 +1,6 @@
 # RdistNN
 
-Version **0.1.5**. See
+Version **0.1.6**. See
 [NEWS](https://JakobJuergens.github.io/RdistNN/NEWS.md) for changes.
 
 **RdistNN** estimates conditional treatment effects and regression
@@ -34,7 +34,7 @@ macOS, or an R-compatible compiler on Linux. For plots, also install
 `ggplot2`; dashboards can use `patchwork`.
 
 For the version-pinned release, use
-`pak::pak("JakobJuergens/RdistNN@v0.1.5")`.
+`pak::pak("JakobJuergens/RdistNN@v0.1.6")`.
 
 For reproducible installation, retain the full source commit or checked
 archive identity; see
@@ -153,9 +153,9 @@ CATE, regression and CLATE share
 [`predict()`](https://rdrr.io/r/stats/predict.html) and
 [`diagnostics()`](https://JakobJuergens.github.io/RdistNN/reference/diagnostics.md).
 Saved-fit prediction evaluates new profiles using retained observations
-and signals. CATE and NP/TDNN expose joint target covariance through
-[`vcov()`](https://rdrr.io/r/stats/vcov.html); CLATE reports paired
-covariance for each target.
+and signals. CATE, NP/TDNN and CLATE expose joint target covariance
+through [`vcov()`](https://rdrr.io/r/stats/vcov.html); CLATE also
+retains paired component covariance for each target.
 
 Use
 [`plot_weights()`](https://JakobJuergens.github.io/RdistNN/reference/plot_weights.md)
@@ -179,11 +179,15 @@ explains the default rule and candidate fits.
 
 ## Interpreting inference
 
-Intervals are pointwise. The sampling framework assumes independent
-observations; cluster and survey-design inference are not supplied.
-Supply aligned nuisance predictions and inspect localization and arm
-support. Clipping and diagnostics do not establish identification or
-valid inference.
+[`confint()`](https://rdrr.io/r/stats/confint.html) intervals are
+pointwise; the experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+covers a prespecified family of fitted DNN targets jointly, under
+conditions the package does not check. The sampling framework assumes
+independent observations; cluster and survey-design inference are not
+supplied. Supply aligned nuisance predictions and inspect localization
+and arm support. Clipping and diagnostics do not establish
+identification or valid inference.
 
 Observations at exactly equal computed distance under the selected
 metric share the average of their rank weights. Inference with

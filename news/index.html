@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,20 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.6" id="rdistnn-016-2026-12-25">RdistNN 0.1.6 (2026-12-25)<a class="anchor" aria-label="anchor" href="#rdistnn-016-2026-12-25"></a></h2>
+<ul><li>
+<strong>Changed result shape:</strong> <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> for paired-ratio and CLATE fits now returns the joint frozen-score covariance across targets, named by target, instead of a list of marginal matrices; <code>target</code> selects indices. Code that indexed the list must be updated. The diagonal equals the unchanged stored <code>theta_vcov</code> entries.</li>
+<li>Add experimental <code><a href="../reference/simultaneous_band.html">simultaneous_band()</a></code> for Gaussian-multiplier sup-t bands over a prespecified family of fitted targets from single-scale DNN <code><a href="../reference/np_dnn.html">np_dnn()</a></code>, <code><a href="../reference/cate_dnn.html">cate_dnn()</a></code>, <code><a href="../reference/clate_dnn.html">clate_dnn()</a></code> and <code><a href="../reference/affine_ratio_dnn.html">affine_ratio_dnn()</a></code> fits, including <code><a href="../reference/candidate_fit.html">candidate_fit()</a></code> views. Bands reuse the frozen deletion rows of the reported jackknife standard errors on the fitted route, refit no nuisance model and report excluded targets with reasons, Monte Carlo accuracy, the pointwise and Sidak references and the theory scope. Rank-one families reproduce the pointwise interval exactly. Fitted <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> stays pointwise. TDNN, PLQR and local IV-GMM fits are rejected.</li>
+<li>
+<code><a href="../reference/plot_estimates.html">plot_estimates()</a></code>, <code><a href="../reference/plot_data_estimates.html">plot_data_estimates()</a></code> and, through them, <code>autoplot()</code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and the <code><a href="../reference/plot_dashboard.html">plot_dashboard()</a></code> estimates panel accept an experimental simultaneous <code>band</code>. Profile panels draw a lighter simultaneous ribbon around the pointwise ribbon; forest and pointrange panels draw thin simultaneous intervals around thicker pointwise ones. Captions report the level, included targets, the critical value and exclusions, and state that coverage holds at the evaluated targets only. The tidy frame adds <code>sim_lower</code>, <code>sim_upper</code> and <code>sim_reason</code>. A band must come from the plotted fit or candidate view, and plotting never draws new multipliers. Plots without a band are unchanged.</li>
+<li>Synchronize the affine paper replication bundle with the December 25, 2026 paper snapshot. Supplement Table S.11 (transformed SIPP outcome) now averages rank weights at tied distances, matching the raw-dollar tables; no interval changes whether it includes zero. Three simulation tables and the figures pick up the paper’s current wording and minus signs. The synchronizer checks the new evidence packet before replacing the bundle.</li>
+<li>Pin generated documentation to roxygen2 8.1.1 in <code>DESCRIPTION</code>, the alignment workflow and the contributing guide.</li>
+<li>Simultaneous bands, ratio confidence-set inversion, PLQR and local IV-GMM remain experimental.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.5" id="rdistnn-015-2026-10-25">RdistNN 0.1.5 (2026-10-25)<a class="anchor" aria-label="anchor" href="#rdistnn-015-2026-10-25"></a></h2>
 <div class="section level3">

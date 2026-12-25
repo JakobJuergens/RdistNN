@@ -41,7 +41,7 @@ plot_dashboard(object, ...)
 
   Passed on to
   [`plot_estimates()`](https://JakobJuergens.github.io/RdistNN/reference/plot_estimates.md)
-  for the estimates panel.
+  for the estimates panel, including a simultaneous `band`.
 
 ## Value
 

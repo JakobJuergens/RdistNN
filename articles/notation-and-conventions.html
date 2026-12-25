@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@
       <h1>Notation and Package Conventions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/vignettes/notation-and-conventions.Rmd" class="external-link"><code>vignettes/notation-and-conventions.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/vignettes/notation-and-conventions.Rmd" class="external-link"><code>vignettes/notation-and-conventions.Rmd</code></a></small>
       <div class="d-none name"><code>notation-and-conventions.Rmd</code></div>
     </div>
 
@@ -449,7 +449,8 @@ experimental GMM workflow.</p>
 </td>
 <td>
 <code>se</code>, <code>component_vcov</code>,
-<code>theta_vcov</code>
+<code>theta_vcov</code>; joint target covariance from
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>
 </td>
 </tr>
 <tr class="even">
@@ -474,11 +475,12 @@ targets and requires an active fitted jackknife. It is calculated from
 retained state, including serialized fits without optional extras. Both
 axes follow <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> order. Prespecified contrasts still need
 the corresponding joint inference assumptions.</p>
-<p>CLATE covariance lists are marginal across targets.
-<code>component_vcov[[j]]</code> is the paired two-by-two component
-covariance and <code>theta_vcov[[j]]</code> is the ratio variance. These
-are already on the estimator scale: do not divide by <code>neff</code>
-again. <code>theta_omega[[j]]</code> instead equals
+<p>CLATE covariance lists are marginal across targets, while
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns the joint ratio covariance from the same
+frozen-score rows. <code>component_vcov[[j]]</code> is the paired
+two-by-two component covariance and <code>theta_vcov[[j]]</code> is the
+ratio variance. These are already on the estimator scale: do not divide
+by <code>neff</code> again. <code>theta_omega[[j]]</code> instead equals
 <code>neff[j] * theta_vcov[[j]]</code>.</p>
 <p><code>return</code> extras such as <code>W</code>, <code>dx</code>,
 <code>ess</code> and <code>tuning</code> add retained information
@@ -490,9 +492,11 @@ Wald intervals; inspect <code>status</code> and
 <code>wald_available</code> before reporting them.</p>
 <p>Saved objects retain observation-level numeric inputs, outcomes or
 signals; apply the underlying data’s sharing restrictions. <a href="diagnostics-reporting.html">Diagnostics and reporting</a> and <a href="visualising-fits.html">visualisation</a> cover inspection and
-presentation. Intervals are pointwise; none of these output conventions
-establishes the paper’s assumptions or simultaneous confidence
-bands.</p>
+presentation. <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> intervals are pointwise. The
+experimental <code><a href="../reference/simultaneous_band.html">simultaneous_band()</a></code> covers a prespecified
+finite family of fitted targets; none of these output conventions
+establishes the paper’s assumptions or the conditions for simultaneous
+coverage.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

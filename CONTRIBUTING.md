@@ -60,13 +60,13 @@ install.packages(c("devtools", "pkgdown", "rcmdcheck", "yaml"))
 devtools::install_deps(dependencies = TRUE)
 ```
 
-Use **roxygen2 8.0.0**, as declared in `DESCRIPTION`, to avoid
+Use **roxygen2 8.1.1**, as declared in `DESCRIPTION`, to avoid
 generated-file drift. Install the declared version if needed:
 
 ``` r
 
 install.packages("remotes")
-remotes::install_version("roxygen2", version = "8.0.0", upgrade = "never")
+remotes::install_version("roxygen2", version = "8.1.1", upgrade = "never")
 ```
 
 ## Editing and checking

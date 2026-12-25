@@ -58,12 +58,13 @@ system2(file.path(R.home("bin"), "Rscript"), c(
 It verifies the saved evidence, recreates **21 table fragments and six
 PDF figures**, and compares tables with the accepted references. It
 performs no simulation or estimation. Output manifests record provenance
-and comparison results. Historical transformed SIPP estimates remain
-saved evidence because the supplement reports that distinct target; the
-current fitting workflow uses raw dollars. The synchronized accepted run
-is `rdistnn-0.1.4-20261024`, computed with released RdistNN 0.1.4. Its
-executable identity, the newly vendored paper source and the package
-executing a fresh validation are recorded separately.
+and comparison results. Transformed SIPP estimates remain saved evidence
+because the supplement reports that distinct target, with rank weights
+averaged at tied distances; the current fitting workflow uses raw
+dollars. The synchronized accepted run is `rdistnn-0.1.4-20261024`,
+computed with released RdistNN 0.1.4. Its executable identity, the newly
+vendored paper source and the package executing a fresh validation are
+recorded separately.
 
 Rendering uses Cairo PDF. CRAN R on macOS may require
 [XQuartz](https://www.xquartz.org/), as explained in the [R for macOS

@@ -17,10 +17,22 @@ plot_data_estimates(object, level = 0.95, ...)
 plot_data_estimates(object, level = 0.95, ...)
 
 # S3 method for class 'rdistnn_np_result'
-plot_data_estimates(object, level = 0.95, candidates = "default", ...)
+plot_data_estimates(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 
 # S3 method for class 'rdistnn_cate_result'
-plot_data_estimates(object, level = 0.95, candidates = "default", ...)
+plot_data_estimates(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 
 # S3 method for class 'rdistnn_plqr_result'
 plot_data_estimates(
@@ -28,14 +40,21 @@ plot_data_estimates(
   level = 0.95,
   quantity = c("moment", "theta"),
   candidates = "default",
+  band = NULL,
   ...
 )
 
 # S3 method for class 'rdistnn_gmm_result'
-plot_data_estimates(object, level = 0.95, ...)
+plot_data_estimates(object, level = 0.95, band = NULL, ...)
 
 # S3 method for class 'rdistnn_affine_ratio_result'
-plot_data_estimates(object, level = 0.95, candidates = "default", ...)
+plot_data_estimates(
+  object,
+  level = 0.95,
+  candidates = "default",
+  band = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -60,6 +79,14 @@ plot_data_estimates(object, level = 0.95, candidates = "default", ...)
   For grid-aware methods, `"default"`, `"all"`, or a character vector of
   stored candidate ids.
 
+- band:
+
+  Optional `rdistnn_simultaneous_band` from
+  [`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  computed from `object`. It adds simultaneous bound columns. An omitted
+  `level` adopts the band's level. Candidate comparisons, PLQR and local
+  IV-GMM fits do not accept a band.
+
 - quantity:
 
   For `rdistnn_plqr_result` fits, which quantity to extract: `"moment"`
@@ -81,7 +108,12 @@ coordinates `x0_1..x0_p`, with the original covariate names recorded in
 `attr(., "x0_names")`. Fits without stored standard errors return `NA`
 in `se` and the bound columns. The confidence level is recorded in
 `attr(., "level")`. Ratio fits also retain unavailable Wald bounds as
-`NA` when the ratio is undefined or its score variance is zero.
+`NA` when the ratio is undefined or its score variance is zero. With a
+`band`, the frame adds `sim_lower`, `sim_upper` and `sim_reason`;
+targets outside the band's family have `NA` in all three, and excluded
+targets keep their band `reason`. `attr(., "simultaneous")` records the
+band's level, critical value, pointwise value, included and selected
+coordinate counts and theory scope.
 
 ## Experimental methods
 

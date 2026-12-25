@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@
       <h1>Paired frozen-score inference for conditional ratios</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/vignettes/conditional-late-inference.Rmd" class="external-link"><code>vignettes/conditional-late-inference.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/vignettes/conditional-late-inference.Rmd" class="external-link"><code>vignettes/conditional-late-inference.Rmd</code></a></small>
       <div class="d-none name"><code>conditional-late-inference.Rmd</code></div>
     </div>
 
@@ -139,9 +139,14 @@ estimate</td>
 </tbody>
 </table>
 <p><code>theta_vcov</code> already includes the local sample-size
-scaling. Do not divide it by <code>neff</code> again. Covariance lists
-are marginal across reporting targets; they do not supply covariance
-between different targets or simultaneous confidence bands.</p>
+scaling. Do not divide it by <code>neff</code> again. The stored
+<code>theta_vcov</code> list is marginal across reporting targets.
+<code>vcov(fit)</code> returns the joint covariance between targets from
+the same frozen-score rows; its diagonal equals the stored marginal
+variances. The experimental <code>simultaneous_band(fit)</code> uses
+those rows for a band over a prespecified family of targets. It assumes
+a positive local first stage at every included target and is not
+weak-instrument-uniform.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   localization: s = 2, s/n = 0.5</span></span>

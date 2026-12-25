@@ -19,7 +19,7 @@ these frames, and users can consume them directly for custom figures."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ these frames, and users can consume them directly for custom figures."></head><b
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Extract a tidy estimates frame from a fitted RdistNN object</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/plot-data.R" class="external-link"><code>R/plot-data.R</code></a>, <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/user-dnn-affine-ratio-methods.R" class="external-link"><code>R/user-dnn-affine-ratio-methods.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/plot-data.R" class="external-link"><code>R/plot-data.R</code></a>, <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/user-dnn-affine-ratio-methods.R" class="external-link"><code>R/user-dnn-affine-ratio-methods.R</code></a></small>
       <div class="d-none name"><code>plot_data_estimates.Rd</code></div>
     </div>
 
@@ -64,10 +64,22 @@ these frames, and users can consume them directly for custom figures.</p>
 <span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rdistnn_np_result'</span></span>
-<span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, candidates <span class="op">=</span> <span class="st">"default"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">plot_data_estimates</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  candidates <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  band <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rdistnn_cate_result'</span></span>
-<span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, candidates <span class="op">=</span> <span class="st">"default"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">plot_data_estimates</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  candidates <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  band <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rdistnn_plqr_result'</span></span>
 <span><span class="fu">plot_data_estimates</span><span class="op">(</span></span>
@@ -75,14 +87,21 @@ these frames, and users can consume them directly for custom figures.</p>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"moment"</span>, <span class="st">"theta"</span><span class="op">)</span>,</span>
 <span>  candidates <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  band <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rdistnn_gmm_result'</span></span>
-<span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, band <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'rdistnn_affine_ratio_result'</span></span>
-<span><span class="fu">plot_data_estimates</span><span class="op">(</span><span class="va">object</span>, level <span class="op">=</span> <span class="fl">0.95</span>, candidates <span class="op">=</span> <span class="st">"default"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">plot_data_estimates</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  candidates <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  band <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -109,6 +128,13 @@ or <code>rdistnn_gmm_result</code>; <code>rdistnn_tdnn_np_result</code> dispatch
 character vector of stored candidate ids.</p></dd>
 
 
+<dt id="arg-band">band<a class="anchor" aria-label="anchor" href="#arg-band"></a></dt>
+<dd><p>Optional <code>rdistnn_simultaneous_band</code> from <code><a href="simultaneous_band.html">simultaneous_band()</a></code>
+computed from <code>object</code>. It adds simultaneous bound columns. An omitted
+<code>level</code> adopts the band's level. Candidate comparisons, PLQR and local
+IV-GMM fits do not accept a band.</p></dd>
+
+
 <dt id="arg-quantity">quantity<a class="anchor" aria-label="anchor" href="#arg-quantity"></a></dt>
 <dd><p>For <code>rdistnn_plqr_result</code> fits, which quantity to extract:
 <code>"moment"</code> (default) uses the localized PLQR moments and their
@@ -130,7 +156,12 @@ coordinates <code>x0_1..x0_p</code>, with the original covariate names recorded 
 <code>attr(., "x0_names")</code>. Fits without stored standard errors return <code>NA</code>
 in <code>se</code> and the bound columns. The confidence level is recorded in
 <code>attr(., "level")</code>. Ratio fits also retain unavailable Wald bounds as
-<code>NA</code> when the ratio is undefined or its score variance is zero.</p>
+<code>NA</code> when the ratio is undefined or its score variance is zero.
+With a <code>band</code>, the frame adds <code>sim_lower</code>, <code>sim_upper</code> and <code>sim_reason</code>;
+targets outside the band's family have <code>NA</code> in all three, and excluded
+targets keep their band <code>reason</code>. <code>attr(., "simultaneous")</code> records the
+band's level, critical value, pointwise value, included and selected
+coordinate counts and theory scope.</p>
     </div>
     <div class="section level2">
     <h2 id="experimental-methods">Experimental methods<a class="anchor" aria-label="anchor" href="#experimental-methods"></a></h2>

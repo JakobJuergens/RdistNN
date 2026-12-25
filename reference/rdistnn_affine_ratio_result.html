@@ -13,7 +13,7 @@ bounds, not a zero-width confidence interval."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@ bounds, not a zero-width confidence interval."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Reporting and prediction for paired affine-ratio results</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/user-dnn-affine-ratio-methods.R" class="external-link"><code>R/user-dnn-affine-ratio-methods.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/user-dnn-affine-ratio-methods.R" class="external-link"><code>R/user-dnn-affine-ratio-methods.R</code></a></small>
       <div class="d-none name"><code>rdistnn_affine_ratio_result.Rd</code></div>
     </div>
 
@@ -93,7 +93,8 @@ bounds, not a zero-width confidence interval.</p>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
-<dd><p>Optional single target index for vcov.</p></dd>
+<dd><p>Optional target indices selecting rows and columns of the
+joint covariance returned by vcov.</p></dd>
 
 
 <dt id="arg-parm">parm<a class="anchor" aria-label="anchor" href="#arg-parm"></a></dt>
@@ -127,8 +128,9 @@ fit, only the retained reporting columns are extracted.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>coef returns a named vector; vcov returns one marginal matrix or a
-list of marginal matrices; confint returns a two-column matrix.
+    <p>coef returns a named vector; vcov returns the joint frozen-score
+covariance across the selected targets, with axes named by target;
+confint returns a two-column matrix.
 summary returns a classed list with coefficients, level, has_se and meta,
 plus component and per-target status tables. The coefficient table follows
 the CATE estimate/std.error/statistic/p.value/conf.low/conf.high schema.
@@ -137,7 +139,13 @@ Printing returns its input invisibly.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Covariance matrices are on the estimator scale. Prediction changes
+    <p>Covariance matrices are on the estimator scale. Joint covariance
+uses common deleted observations, frozen geometry and the paired
+frozen-score rows of each target. Its diagonal equals the stored marginal
+<code>theta_vcov</code> entries. Targets without an available ratio variance have
+missing rows and columns; exact zero score variance is retained as zero.
+Joint covariance supplies the arithmetic for prespecified contrasts and
+<code><a href="simultaneous_band.html">simultaneous_band()</a></code>; neither is weak-instrument-uniform. Prediction changes
 reporting targets only, holding the observations, signals and order fixed.
 It never trains nuisance models. A supplied-training label does not verify
 the statistical or causal assumptions underlying inference.</p>
@@ -153,8 +161,8 @@ the statistical or causal assumptions underlying inference.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> target_1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        4 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       theta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> theta    34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          target_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> target_1       34</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           conf.low conf.high</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> target_1 -7.428456  15.42846</span>

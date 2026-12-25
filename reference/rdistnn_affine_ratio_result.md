@@ -52,7 +52,8 @@ predict(
 
 - target:
 
-  Optional single target index for vcov.
+  Optional target indices selecting rows and columns of the joint
+  covariance returned by vcov.
 
 - parm:
 
@@ -85,20 +86,28 @@ predict(
 
 ## Value
 
-coef returns a named vector; vcov returns one marginal matrix or a list
-of marginal matrices; confint returns a two-column matrix. summary
-returns a classed list with coefficients, level, has_se and meta, plus
-component and per-target status tables. The coefficient table follows
-the CATE estimate/std.error/statistic/p.value/conf.low/conf.high schema.
-predict returns a vector, a fit/se.fit list or a fit/lwr/upr matrix.
-Printing returns its input invisibly.
+coef returns a named vector; vcov returns the joint frozen-score
+covariance across the selected targets, with axes named by target;
+confint returns a two-column matrix. summary returns a classed list with
+coefficients, level, has_se and meta, plus component and per-target
+status tables. The coefficient table follows the CATE
+estimate/std.error/statistic/p.value/conf.low/conf.high schema. predict
+returns a vector, a fit/se.fit list or a fit/lwr/upr matrix. Printing
+returns its input invisibly.
 
 ## Details
 
-Covariance matrices are on the estimator scale. Prediction changes
-reporting targets only, holding the observations, signals and order
-fixed. It never trains nuisance models. A supplied-training label does
-not verify the statistical or causal assumptions underlying inference.
+Covariance matrices are on the estimator scale. Joint covariance uses
+common deleted observations, frozen geometry and the paired frozen-score
+rows of each target. Its diagonal equals the stored marginal
+`theta_vcov` entries. Targets without an available ratio variance have
+missing rows and columns; exact zero score variance is retained as zero.
+Joint covariance supplies the arithmetic for prespecified contrasts and
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md);
+neither is weak-instrument-uniform. Prediction changes reporting targets
+only, holding the observations, signals and order fixed. It never trains
+nuisance models. A supplied-training label does not verify the
+statistical or causal assumptions underlying inference.
 
 ## Examples
 
@@ -111,8 +120,8 @@ coef(f)
 #> target_1 
 #>        4 
 vcov(f)
-#>       theta
-#> theta    34
+#>          target_1
+#> target_1       34
 confint(f)
 #>           conf.low conf.high
 #> target_1 -7.428456  15.42846

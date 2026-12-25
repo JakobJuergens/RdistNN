@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,7 +30,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Joint jackknife covariance across CATE reporting profiles</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/user-dnn-cate-methods.R" class="external-link"><code>R/user-dnn-cate-methods.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/user-dnn-cate-methods.R" class="external-link"><code>R/user-dnn-cate-methods.R</code></a></small>
       <div class="d-none name"><code>vcov.rdistnn_cate_result.Rd</code></div>
     </div>
 
@@ -70,7 +70,8 @@ independently of optional <code>return</code> extras, including after serializat
 Fitted uncertainty and an active jackknife are required. Singular matrices
 and exact zero covariance are retained. Joint covariance supplies the
 arithmetic for prespecified contrasts; valid contrast inference requires
-the corresponding joint assumptions and does not supply simultaneous bands.</p>
+the corresponding joint assumptions. The same deletion rows supply the
+experimental <code><a href="simultaneous_band.html">simultaneous_band()</a></code>.</p>
     </div>
 
     <div class="section level2">

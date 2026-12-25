@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@
       <h1>Getting started: CATE and regression</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
@@ -108,8 +108,9 @@ choosing a nuisance learner.</p>
 <code>fit_cate$se</code> contains their jackknife standard errors.
 <code>nobs(fit_cate)</code> counts training observations; local
 effective sample size describes weight concentration.
-<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> returns pointwise normal intervals, not
-simultaneous confidence bands.</p>
+<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> returns pointwise normal intervals; the
+experimental <code><a href="../reference/simultaneous_band.html">simultaneous_band()</a></code> below covers a
+prespecified family of targets jointly.</p>
 <p>If you already have an observation-level pseudo-outcome, pass it
 directly. Here we use the aligned oracle AIPW column from the same demo
 data:</p>
@@ -142,6 +143,29 @@ same observation order for every nuisance or pseudo-outcome vector.</p>
 observations retain dependence between profiles. Valid contrast
 inference requires the relevant joint assumptions; pointwise intervals
 alone do not establish it.</p>
+</div>
+<div class="section level3">
+<h3 id="simultaneous-bands-over-prespecified-profiles">Simultaneous bands over prespecified profiles<a class="anchor" aria-label="anchor" href="#simultaneous-bands-over-prespecified-profiles"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">band</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simultaneous_band.html">simultaneous_band</a></span><span class="op">(</span><span class="va">joint</span>, draws <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">band</span></span>
+<span><span class="co">#&gt; &lt;rdistnn_simultaneous_band&gt; 95% simultaneous band over 2 of 2 coordinate(s)</span></span>
+<span><span class="co">#&gt;   critical value: 2.259 (pointwise 1.96, Sidak 2.236)</span></span>
+<span><span class="co">#&gt;   draws  : 999 (order statistic 950); Monte Carlo 99% interval 2.137 to 2.482</span></span>
+<span><span class="co">#&gt;   route  : fast, numerical rank 2</span></span>
+<span><span class="co">#&gt;   scope  : exact single-scale DNN with k = 1 (reference weighting); coverage conditions are not checked; simultaneous over evaluated targets only</span></span>
+<span><span class="co">#&gt;          estimate std.error conf.low conf.high reason</span></span>
+<span><span class="co">#&gt; target_1   0.4527    0.2607  -0.1362     1.042     ok</span></span>
+<span><span class="co">#&gt; target_2   0.7891    0.1754   0.3926     1.185     ok</span></span></code></pre></div>
+<p>The experimental band uses the same deletion rows as
+<code>vcov(joint)</code> with a Gaussian multiplier critical value for
+the studentized maximum, so it covers both profiles jointly. Choose the
+profiles before seeing outcome-based estimates. The band covers the
+evaluated profiles only, not the space between them, and its coverage
+needs conditions that the package does not check; see
+<code><a href="../reference/simultaneous_band.html">?simultaneous_band</a></code>. A single profile reproduces its
+pointwise interval.</p>
 <p>The documented sampling framework uses independent observations and
 supplies neither cluster nor survey-design inference. At each target,
 observations with exactly equal represented distance under the selected
@@ -162,7 +186,7 @@ clipped values with <code>clip = 1e-8</code> by default. Clipping
 prevents undefined denominators but cannot create local treatment
 support. Supplied pseudo-outcomes are used unchanged.</p>
 <p>Inspect local weight concentration and treated/control mass:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_cate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit_cate</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d_cate</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"target_id"</span>, <span class="st">"n_eff"</span>, <span class="st">"treated_mass"</span>, <span class="st">"control_mass"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;          target_id    n_eff treated_mass control_mass</span></span>
@@ -183,7 +207,7 @@ support the same <code><a href="https://rdrr.io/r/base/summary.html" class="exte
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> and
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> calls as CATE; their direct estimate and
 standard-error fields are <code>mu</code> and <code>se</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo_np</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/np_demo_data.html">np_demo_data</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">160</span>, p <span class="op">=</span> <span class="fl">2</span>, design <span class="op">=</span> <span class="st">"sinusoidal"</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">fit_np</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/np_dnn.html">np_dnn</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">demo_np</span><span class="op">$</span><span class="va">data</span>, x_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1"</span>, <span class="st">"X2"</span><span class="op">)</span>, y_col <span class="op">=</span> <span class="st">"Y"</span>,</span>
@@ -203,7 +227,7 @@ standard-error fields are <code>mu</code> and <code>se</code>.</p>
 <span><span class="co">#&gt;             fit       lwr       upr</span></span>
 <span><span class="co">#&gt; [1,] 0.06621915 -0.250889 0.3833273</span></span></code></pre></div>
 <p>Use uppercase <code>Y</code> for the matrix interface:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_np_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/np_dnn.html">np_dnn</a></span><span class="op">(</span></span>
 <span>  X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">demo_np</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1"</span>, <span class="st">"X2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  Y <span class="op">=</span> <span class="va">demo_np</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">Y</span>, x0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">1L</span></span>
@@ -236,7 +260,7 @@ optional <code>neighbors</code> extra reports the first <code>k</code>
 neighbors, rather than the full weight support.</p>
 <p>For sensitivity analysis, compare the paper’s candidate orders
 without changing the primary result:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/np_dnn.html">np_dnn</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">demo_np</span><span class="op">$</span><span class="va">data</span>, x_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X1"</span>, <span class="st">"X2"</span><span class="op">)</span>, y_col <span class="op">=</span> <span class="st">"Y"</span>,</span>
 <span>  x0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, tuning_mode <span class="op">=</span> <span class="st">"grid"</span>, se <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -275,15 +299,15 @@ reproducibility across RNG kinds, dependencies and future plans.</p>
 <p>Plotting is optional and requires ggplot2. Dashboards additionally
 require patchwork. Both fitted workflows support the estimate and weight
 views:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_np</span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/plots-1.png" class="r-plt" alt="" width="576"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_weights.html">plot_weights</a></span><span class="op">(</span><span class="va">fit_cate</span>, type <span class="op">=</span> <span class="st">"profile"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/plots-2.png" class="r-plt" alt="" width="576"></p>
 <p>For your own scalar signal, build weights directly. Rows of
 <code>W</code> index observations and columns index target points:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/weights_dnn.html">weights_dnn</a></span><span class="op">(</span></span>
 <span>  X <span class="op">=</span> <span class="va">X</span>, X0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">1L</span>, s <span class="op">=</span> <span class="fl">12L</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"W"</span></span>

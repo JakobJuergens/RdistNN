@@ -34,8 +34,9 @@ state, independently of optional `return` extras, including after
 serialization. Fitted uncertainty and an active jackknife are required.
 Singular matrices and exact zero covariance are retained. Joint
 covariance supplies the arithmetic for prespecified contrasts; valid
-contrast inference requires the corresponding joint assumptions and does
-not supply simultaneous bands.
+contrast inference requires the corresponding joint assumptions. The
+same deletion rows supply the experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md).
 
 ## Examples
 

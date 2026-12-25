@@ -56,7 +56,9 @@ predict(fit_cate, x0 = c(0.2, -0.1), interval = "confidence")
 jackknife standard errors. `nobs(fit_cate)` counts training
 observations; local effective sample size describes weight
 concentration. [`confint()`](https://rdrr.io/r/stats/confint.html)
-returns pointwise normal intervals, not simultaneous confidence bands.
+returns pointwise normal intervals; the experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+below covers a prespecified family of targets jointly.
 
 If you already have an observation-level pseudo-outcome, pass it
 directly. Here we use the aligned oracle AIPW column from the same demo
@@ -98,6 +100,31 @@ Both covariance axes follow `coef(joint)`. Common deleted observations
 retain dependence between profiles. Valid contrast inference requires
 the relevant joint assumptions; pointwise intervals alone do not
 establish it.
+
+### Simultaneous bands over prespecified profiles
+
+``` r
+
+band <- simultaneous_band(joint, draws = 999, seed = 1)
+band
+#> <rdistnn_simultaneous_band> 95% simultaneous band over 2 of 2 coordinate(s)
+#>   critical value: 2.259 (pointwise 1.96, Sidak 2.236)
+#>   draws  : 999 (order statistic 950); Monte Carlo 99% interval 2.137 to 2.482
+#>   route  : fast, numerical rank 2
+#>   scope  : exact single-scale DNN with k = 1 (reference weighting); coverage conditions are not checked; simultaneous over evaluated targets only
+#>          estimate std.error conf.low conf.high reason
+#> target_1   0.4527    0.2607  -0.1362     1.042     ok
+#> target_2   0.7891    0.1754   0.3926     1.185     ok
+```
+
+The experimental band uses the same deletion rows as `vcov(joint)` with
+a Gaussian multiplier critical value for the studentized maximum, so it
+covers both profiles jointly. Choose the profiles before seeing
+outcome-based estimates. The band covers the evaluated profiles only,
+not the space between them, and its coverage needs conditions that the
+package does not check; see
+[`?simultaneous_band`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md).
+A single profile reproduces its pointwise interval.
 
 The documented sampling framework uses independent observations and
 supplies neither cluster nor survey-design inference. At each target,

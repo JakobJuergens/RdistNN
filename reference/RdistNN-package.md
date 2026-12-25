@@ -97,7 +97,10 @@ coefficients. Local IV-GMM functionality is also experimental. These
 workflows are outside the supported workflow focus. The optional
 [`ratio_confidence_set()`](https://JakobJuergens.github.io/RdistNN/reference/ratio_confidence_set.md)
 API remains experimental and provides separate set-valued moment
-inversion.
+inversion. Simultaneous bands over prespecified reporting targets from
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+are experimental; they cover single-scale DNN regression, CATE, CLATE
+and paired-ratio fits.
 
 - Build custom generalized U-statistics with
   [`new_score()`](https://JakobJuergens.github.io/RdistNN/reference/new_score.md),

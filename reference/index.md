@@ -29,7 +29,7 @@ nonparametric regression, and their DNN weight builders.
 ## S3 methods
 
 Conditional-effect and regression inference, prediction, shared
-diagnostics and candidate views.
+diagnostics, candidate views and experimental simultaneous bands.
 
 - [`candidate_fit()`](https://JakobJuergens.github.io/RdistNN/reference/candidate_fit.md)
   [`candidate_fits()`](https://JakobJuergens.github.io/RdistNN/reference/candidate_fit.md)
@@ -108,6 +108,12 @@ diagnostics and candidate views.
   :
 
   Predict from a `rdistnn_cate_result` object at new targets
+
+- [`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  [`print(`*`<rdistnn_simultaneous_band>`*`)`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  [`as.data.frame(`*`<rdistnn_simultaneous_band>`*`)`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  [`confint(`*`<rdistnn_simultaneous_band>`*`)`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+  : Simultaneous confidence bands over reporting targets
 
 ## Plotting
 

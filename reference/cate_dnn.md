@@ -237,6 +237,11 @@ on nuisance accuracy and deletion stability, see the accompanying
 supplied oracle, out-of-fold or full-sample predictions; it does not
 verify those conditions for a learner. AIPW requires both arm-specific
 outcome means; a supplied signal is used unchanged.
+[`confint()`](https://rdrr.io/r/stats/confint.html) intervals are
+pointwise. The experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+covers a prespecified family of fitted targets jointly, under stronger
+conditions that are not checked.
 
 With `data`, omit `X`; a direct `pseudo_outcome` vector remains
 supported. Column selectors require `data`. Prediction retains the

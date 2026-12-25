@@ -2,10 +2,10 @@
 
 Prepared for a software entry or research-page addition on
 [jakobjuergens.com](https://jakobjuergens.com/). The text below
-describes the production source version `0.1.5`, published on
-2026-10-25. The package documentation is live at its canonical pkgdown
+describes the production source version `0.1.6`, published on
+2026-12-25. The package documentation is live at its canonical pkgdown
 URL. The current version-pinned release is
-[`v0.1.5`](https://github.com/JakobJuergens/RdistNN/releases/tag/v0.1.5),
+[`v0.1.6`](https://github.com/JakobJuergens/RdistNN/releases/tag/v0.1.6),
 with a verified installable source archive and checksum file.
 
 ## Software entry
@@ -28,15 +28,14 @@ experimental.
 started](https://JakobJuergens.github.io/RdistNN/articles/getting-started.html)
 · [Accompanying paper](https://arxiv.org/abs/2610.38965)
 
-## 0.1.5 production-update announcement draft
+## 0.1.6 production-update announcement draft
 
-RdistNN 0.1.5 refreshes the affine paper-replication bundle and
-completes the installed SIPP workflow through diagnostics, export and
-localization. It strengthens paired saved-result validation, handles
-numerically unresolved experimental ratio confidence sets and makes long
-exact-weight calculations interruptible. Shared sampling, focused tests
-and shorter guides preserve the current numerical and scientific
-contracts. Earlier or incomplete saved objects require refitting.
+RdistNN 0.1.6 adds experimental simultaneous confidence bands over a
+prespecified family of targets for DNN regression, CATE, CLATE and
+paired-ratio fits, with matching plots. Covariance for CLATE and
+paired-ratio fits is now one joint matrix across targets. The affine
+paper-replication bundle carries the corrected Supplement Table S.11.
+Fitted intervals remain pointwise.
 
 Exact represented distance ties continue to receive averaged
 localization weights, including after jackknife deletion. The paper
@@ -51,8 +50,8 @@ and independently fitted Mahalanobis geometry.
 Task-oriented guides, runnable vignettes and focused function help
 support conditional-effect and regression workflows. Seeded demos and
 simulations preserve caller RNG state; native calculations use two
-threads by default with a configurable opt-in. Version 0.1.5 is
-available from production `master` and the version-pinned `v0.1.5`
+threads by default with a configurable opt-in. Version 0.1.6 is
+available from production `master` and the version-pinned `v0.1.6`
 release.
 
 [Source
@@ -62,7 +61,7 @@ updates](https://github.com/JakobJuergens/RdistNN/blob/master/NEWS.md) ·
 started](https://JakobJuergens.github.io/RdistNN/articles/getting-started.html)
 
 Use the [verified release
-URL](https://github.com/JakobJuergens/RdistNN/releases/tag/v0.1.5) for
+URL](https://github.com/JakobJuergens/RdistNN/releases/tag/v0.1.6) for
 version-pinned downloads. This repository copy is prepared text for the
 personal website; package-site deployment and personal-site publication
 are separate steps.

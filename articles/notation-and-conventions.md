@@ -205,7 +205,7 @@ Stored fields and available methods differ by estimator:
 |----|----|----|
 | `rdistnn_np_result` / `rdistnn_tdnn_np_result` | `mu` | `se`; joint target covariance from [`vcov()`](https://rdrr.io/r/stats/vcov.html) |
 | `rdistnn_cate_result` | `tau` | `se`; joint target covariance from [`vcov()`](https://rdrr.io/r/stats/vcov.html) |
-| `rdistnn_affine_ratio_result` / `rdistnn_clate_result` | `theta`, `components` | `se`, `component_vcov`, `theta_vcov` |
+| `rdistnn_affine_ratio_result` / `rdistnn_clate_result` | `theta`, `components` | `se`, `component_vcov`, `theta_vcov`; joint target covariance from [`vcov()`](https://rdrr.io/r/stats/vcov.html) |
 | `rdistnn_plqr_result` | `moment`, supplied `theta_eval` | Moment- and coefficient-scale fields above |
 | `rdistnn_gmm_result` | Solved `theta` | `se`, `vcov` |
 
@@ -216,11 +216,13 @@ axes follow [`coef()`](https://rdrr.io/r/stats/coef.html) order.
 Prespecified contrasts still need the corresponding joint inference
 assumptions.
 
-CLATE covariance lists are marginal across targets.
-`component_vcov[[j]]` is the paired two-by-two component covariance and
-`theta_vcov[[j]]` is the ratio variance. These are already on the
-estimator scale: do not divide by `neff` again. `theta_omega[[j]]`
-instead equals `neff[j] * theta_vcov[[j]]`.
+CLATE covariance lists are marginal across targets, while
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) returns the joint ratio
+covariance from the same frozen-score rows. `component_vcov[[j]]` is the
+paired two-by-two component covariance and `theta_vcov[[j]]` is the
+ratio variance. These are already on the estimator scale: do not divide
+by `neff` again. `theta_omega[[j]]` instead equals
+`neff[j] * theta_vcov[[j]]`.
 
 `return` extras such as `W`, `dx`, `ess` and `tuning` add retained
 information without changing the main estimate. Use
@@ -239,6 +241,10 @@ and
 reporting](https://JakobJuergens.github.io/RdistNN/articles/diagnostics-reporting.md)
 and
 [visualisation](https://JakobJuergens.github.io/RdistNN/articles/visualising-fits.md)
-cover inspection and presentation. Intervals are pointwise; none of
-these output conventions establishes the paper’s assumptions or
-simultaneous confidence bands.
+cover inspection and presentation.
+[`confint()`](https://rdrr.io/r/stats/confint.html) intervals are
+pointwise. The experimental
+[`simultaneous_band()`](https://JakobJuergens.github.io/RdistNN/reference/simultaneous_band.md)
+covers a prespecified finite family of fitted targets; none of these
+output conventions establishes the paper’s assumptions or the conditions
+for simultaneous coverage.

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@
       <h1>Conditional LATE from supplied nuisance predictions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/vignettes/conditional-late.Rmd" class="external-link"><code>vignettes/conditional-late.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/vignettes/conditional-late.Rmd" class="external-link"><code>vignettes/conditional-late.Rmd</code></a></small>
       <div class="d-none name"><code>conditional-late.Rmd</code></div>
     </div>
 
@@ -146,10 +146,10 @@ rules.</p>
 <span><span class="co">#&gt; target_3  target_3   0.6808264      0.1880182           ok           TRUE</span></span></code></pre></div>
 <p>The numerator is the adjusted reduced form and the denominator is the
 adjusted first stage. Their paired covariance enters ratio uncertainty.
-<code>vcov(fit)</code> returns marginal ratio covariance matrices, one
-per profile; it does not supply cross-profile covariance. These are
-estimator-scale variances and must not be divided by effective sample
-size again.</p>
+<code>vcov(fit)</code> returns the joint ratio covariance across
+profiles; its diagonal equals the marginal <code>theta_vcov</code>
+entries. These are estimator-scale variances and must not be divided by
+effective sample size again.</p>
 <p>An exactly zero first stage leaves the ratio undefined; finite
 negative first stages retain a signed ratio. A finite estimate can have
 unavailable Wald bounds. Inspect statuses and components before

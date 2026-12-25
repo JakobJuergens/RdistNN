@@ -31,7 +31,7 @@ score objects (rdistnn_ustat_score) for flexible kernel-based moment evaluation.
 
     <a class="navbar-brand me-2" href="../index.html">RdistNN</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ score objects (rdistnn_ustat_score) for flexible kernel-based moment evaluation.
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>RdistNN: DNN Estimation for Conditional Effects and Regression</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/master/R/RdistNN-package.R" class="external-link"><code>R/RdistNN-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JakobJuergens/RdistNN/blob/v0.1.6/R/RdistNN-package.R" class="external-link"><code>R/RdistNN-package.R</code></a></small>
       <div class="d-none name"><code>RdistNN-package.Rd</code></div>
     </div>
 
@@ -120,7 +120,10 @@ scores, demo helpers, methods, and plots. The current wrapper evaluates
 moments at a supplied coefficient; it does not solve for local coefficients.
 Local IV-GMM functionality is also experimental. These workflows are outside
 the supported workflow focus. The optional <code><a href="ratio_confidence_set.html">ratio_confidence_set()</a></code> API
-remains experimental and provides separate set-valued moment inversion.</p><ul><li><p>Build custom generalized U-statistics with <code><a href="new_score.html">new_score()</a></code>,
+remains experimental and provides separate set-valued moment inversion.
+Simultaneous bands over prespecified reporting targets from
+<code><a href="simultaneous_band.html">simultaneous_band()</a></code> are experimental; they cover single-scale DNN
+regression, CATE, CLATE and paired-ratio fits.</p><ul><li><p>Build custom generalized U-statistics with <code><a href="new_score.html">new_score()</a></code>,
 <code><a href="score_eval_batch.html">score_eval_batch()</a></code>, and <code><a href="score_diff_path.html">score_diff_path()</a></code>.</p></li>
 <li><p>Estimate uncertainty with <code><a href="jackknife_fast_rank.html">jackknife_fast_rank()</a></code> and
 <code><a href="jackknife_slow_rank.html">jackknife_slow_rank()</a></code>.</p></li>
