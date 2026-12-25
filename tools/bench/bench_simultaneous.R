@@ -19,7 +19,7 @@ rdistnn_bench_simultaneous <- function(n = 2000, p = 2, K = 50, s = 40,
   rows <- .dnn_simultaneous_rows(fit, seq_len(K))
   invariant <- sqrt(rows$factor * colSums(rows$rows^2))
   rdistnn_bench_parity(invariant, unname(fit$se), 1e-12, "standard-error invariant")
-  # Equal seeds give identical draws for every chunk size; only memory changes.
+  # Equal seeds give the same draws, up to BLAS rounding, for every chunk size.
   draws_for <- function(chunk) {
     set.seed(seed)
     .simultaneous_engine(rows, .95, draws, chunk = chunk)$critical_value

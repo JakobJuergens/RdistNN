@@ -146,8 +146,9 @@
   max(1L, as.integer(2^20 %/% max(1L, K)))
 }
 
-# Each draw consumes `rank` consecutive normals, so chunk boundaries change
-# neither the stream nor the maxima. One chunk of draws is held at a time.
+# Each draw consumes `rank` consecutive normals, so chunk boundaries keep
+# the stream and change maxima only by BLAS rounding. One chunk of draws is
+# held at a time.
 .simultaneous_draw_maxima <- function(loading, draws, chunk) {
   rank <- nrow(loading)
   maxima <- numeric(draws)

@@ -102,7 +102,9 @@ test_that("the factorization reproduces the standardized correlation", {
   }, seed = 13)
 })
 
-test_that("chunk boundaries change neither the stream nor the maxima", {
+# Optimized BLAS kernels may round a product differently for different block
+# sizes, so maxima agree to rounding while the random stream agrees exactly.
+test_that("chunk boundaries keep the stream and change maxima only by rounding", {
   .test_rng_scope({
     rows <- scale(matrix(stats::rnorm(80L), 20L, 4L), scale = FALSE)
     loading <- .simultaneous_loading(.simultaneous_standardize(.band_rows(rows))$U)
@@ -110,16 +112,19 @@ test_that("chunk boundaries change neither the stream nor the maxima", {
       set.seed(21)
       list(maxima = .simultaneous_draw_maxima(loading, 999L, chunk), state = .Random.seed)
     })
-    for (other in draws[-1L]) expect_identical(other, draws[[1L]])
+    for (other in draws[-1L]) {
+      expect_identical(other$state, draws[[1L]]$state)
+      expect_equal(other$maxima, draws[[1L]]$maxima, tolerance = 1e-13)
+    }
     set.seed(21)
     a <- .simultaneous_engine(.band_rows(rows), .95, 999L, chunk = 3L)
     set.seed(21)
     b <- .simultaneous_engine(.band_rows(rows), .95, 999L)
-    expect_identical(a, b)
+    expect_equal(a, b, tolerance = 1e-13)
     multipliers <- .band_multipliers(301L, 20L)
     U <- .simultaneous_standardize(.band_rows(rows))$U
-    expect_identical(.simultaneous_supplied_maxima(U, multipliers, 4L),
-      .simultaneous_supplied_maxima(U, multipliers, 301L))
+    expect_equal(.simultaneous_supplied_maxima(U, multipliers, 4L),
+      .simultaneous_supplied_maxima(U, multipliers, 301L), tolerance = 1e-13)
   })
 })
 

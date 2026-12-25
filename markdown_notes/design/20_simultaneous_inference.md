@@ -385,7 +385,7 @@ Cost is $O(nK_{inc}\min(n,K_{inc}))$ for the decomposition and $O(BK_{inc}r)$
 for `B` draws. Memory for the rows is the same order as the existing joint
 `vcov()` path. Draws are generated and reduced to maxima in deterministic
 column-major chunks, so the `B x K_inc` draw matrix is never held at once. The
-chunk size does not affect results.
+chunk size does not affect the random stream; results agree up to BLAS rounding.
 
 ### 5.4 Rank-one exactness
 
